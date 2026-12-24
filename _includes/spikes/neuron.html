@@ -1,0 +1,38 @@
+<figure class="mx mx-fig mx-wide sp-fig" id="sp-neuron" aria-label="One spiking neuron, trained by hand">
+  <div class="mx-row" id="sp-presets"><span class="mx-rlabel">Try</span></div>
+  <div class="sp-grid">
+    <div>
+      <h4 class="sp-h">Forward: input spikes, membrane, output spikes</h4>
+      <div id="sp-trace"></div>
+      <h4 class="sp-h">Backward: how much gradient each step lets through</h4>
+      <div id="sp-gate"></div>
+    </div>
+    <div>
+      <h4 class="sp-h">Output spikes as the weight changes</h4>
+      <div id="sp-stairs"></div>
+      <div class="mx-row sp-buttons">
+        <button type="button" class="mx-chip" id="sp-step">Take one step</button>
+        <button type="button" class="mx-chip" id="sp-train">Train</button>
+        <button type="button" class="mx-chip" id="sp-reset">Reset</button>
+      </div>
+      <p class="mx-summary" id="sp-summary" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="sp-controls">
+    <div>
+      <span class="mx-rlabel">Backward pass uses</span>
+      <div class="mx-segs" id="sp-surrogates" role="group" aria-label="Surrogate gradient"></div>
+    </div>
+    <div class="mx-param"><label for="sp-k"><span>Sharpness k</span><output id="sp-k-out"></output></label><input type="range" id="sp-k"></div>
+    <div class="mx-param"><label for="sp-w"><span>Weight w</span><output id="sp-w-out"></output></label><input type="range" id="sp-w" min="0" max="1.5" step="0.01"></div>
+    <div class="mx-param"><label for="sp-beta"><span>Leak β</span><output id="sp-beta-out"></output></label><input type="range" id="sp-beta" min="0" max="1" step="0.01"></div>
+    <div class="mx-param"><label for="sp-target"><span>Target spikes</span><output id="sp-target-out"></output></label><input type="range" id="sp-target" min="1" max="16" step="1"></div>
+  </div>
+  <div class="mx-metrics">
+    <div class="mx-metric"><span class="mx-mname">Output spikes</span><b id="sp-m-count"></b><span id="sp-m-count-n"></span></div>
+    <div class="mx-metric"><span class="mx-mname">True slope</span><b>0</b><span>flat between the jumps of the staircase, for every w</span></div>
+    <div class="mx-metric"><span class="mx-mname">Surrogate slope</span><b id="sp-m-slope"></b><span id="sp-m-slope-n"></span></div>
+  </div>
+  <figcaption>One leaky integrate-and-fire neuron with a single weight, reading a fixed train of 17 input spikes over 60 steps. The threshold is 1. Training is plain gradient descent on (spikes − target)², with each step clipped to 0.04. The update order and the surrogates are those of <code>spyx.nn.LIF</code> and <code>spyx.axn</code>.</figcaption>
+  <noscript>This figure needs JavaScript.</noscript>
+</figure>
