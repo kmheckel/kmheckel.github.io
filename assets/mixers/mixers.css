@@ -235,3 +235,10 @@
 .mx-moe-l { font-size: 13px; color: var(--mx-ink); }
 .mx-moe-c { display: block; cursor: crosshair; image-rendering: pixelated; }
 .mx-moe-load { grid-column: 2; font-size: 13px; color: var(--mx-dim); }
+
+/* ------------------------------------------------------------ channels */
+.mx-ch-ctl { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.mx-ch-lab { font-size: 13px; color: var(--mx-dim); min-width: 3.6em; }
+.mx-ch-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 760px) { .mx-ch-grid { grid-template-columns: minmax(0, 1fr); } }
+.mx-ch-c { display: block; cursor: crosshair; image-rendering: pixelated; }

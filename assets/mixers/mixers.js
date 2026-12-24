@@ -160,6 +160,7 @@
     weights(D);
     shiftAdd(D);
     experts(D);
+    channels(D);
   }
 
   // =============================================================== gallery
@@ -901,5 +902,145 @@
     }
     var ro = new ResizeObserver(draw);
     ro.observe(wrap);
+  }
+  // ============================================================ channels
+  function u8(p) {
+    var bin = atob(p.b64), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    var rows = [], n = p.shape[1];
+    for (var r = 0; r < p.shape[0]; r++) {
+      var row = new Array(n);
+      for (var c = 0; c < n; c++) row[c] = a[r * n + c] / 255;
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function channels(D) {
+    var box = $('#mx-channels'), M = D.mlp;
+    if (!box || !M) return;
+    var toks = D.gpt2.tokens, L = toks.length, nU = M.hidden;
+    var shown = M.layers.filter(function (l) { return l.units; }).map(function (l) {
+      return { l: l, gate: u8(l.gate), ctx: u8(l.ctx_pct) };
+    });
+    var st = { li: 2, ki: M.keep.indexOf(0.3), mode: 'ctx', hover: null };
+    var CTX = '#b5e853', STA = '#9a9a9a';
+
+    var ctl = el('div', 'mx-ch-ctl');
+    var r1 = el('div', 'mx-row'); r1.appendChild(el('span', 'mx-ch-lab', 'Layer'));
+    var layerBtns = shown.map(function (s, i) {
+      var b = el('button', 'mx-chip', String(s.l.layer)); b.type = 'button';
+      b.addEventListener('click', function () { st.li = i; update(); });
+      r1.appendChild(b); return b;
+    });
+    var r2 = el('div', 'mx-row'); r2.appendChild(el('span', 'mx-ch-lab', 'Drop'));
+    var modeBtns = [['ctx', 'Per token (contextual)'], ['static', 'Same units for all (static)']].map(function (m) {
+      var b = el('button', 'mx-seg', m[1]); b.type = 'button';
+      b.addEventListener('click', function () { st.mode = m[0]; update(); });
+      r2.appendChild(b); b.dataset.v = m[0]; return b;
+    });
+    var prm = el('div', 'mx-param');
+    var lab = el('label'); lab.appendChild(el('span', null, 'Hidden units kept per token'));
+    var out = el('output'); lab.appendChild(out); prm.appendChild(lab);
+    var rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = M.keep.length - 1; rng.step = 1; rng.value = st.ki;
+    rng.setAttribute('aria-label', 'Share of hidden units kept per token');
+    rng.addEventListener('input', function () { st.ki = +rng.value; update(); });
+    prm.appendChild(rng);
+    ctl.appendChild(r1); ctl.appendChild(r2); ctl.appendChild(prm);
+
+    var grid = el('div', 'mx-ch-grid');
+    var left = el('div', 'mx-ch-left'), right = el('div', 'mx-ch-right');
+    var cv = el('canvas', 'mx-ch-c'); cv.setAttribute('role', 'img');
+    left.appendChild(cv);
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'mx-svg'); svg.setAttribute('role', 'img');
+    right.appendChild(svg);
+    grid.appendChild(left); grid.appendChild(right);
+    var mets = el('div', 'mx-metrics');
+    var mk = function (name) {
+      var m = el('div', 'mx-metric'); m.appendChild(el('span', 'mx-mname', name));
+      var b = el('b'); m.appendChild(b); var sub = el('span'); m.appendChild(sub); mets.appendChild(m);
+      return { b: b, sub: sub };
+    };
+    var mC = mk('Error, per-token choice'), mS = mk('Error, fixed choice'), mG = mk('Gates nearly shut');
+    box.insertBefore(mets, box.firstChild);
+    box.insertBefore(grid, mets);
+    box.insertBefore(ctl, grid);
+
+    function kept(s, t, j) {
+      var k = M.keep[st.ki];
+      if (k >= 1) return true;
+      return (st.mode === 'ctx' ? s.ctx[t][j] : s.l.static_pct[j]) >= 1 - k;
+    }
+
+    function drawHeat() {
+      var s = shown[st.li], U = s.l.units.length, rows = L - 1;
+      var w = Math.max(240, left.clientWidth), cell = w / U, h = Math.round(Math.min(rows * cell, 420));
+      var ch = h / rows;
+      var g = sizeCanvas(cv, w, h);
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      for (var t = 1; t < L; t++) for (var j = 0; j < U; j++) {
+        var v = s.gate[t][j], on = kept(s, t, j);
+        g.fillStyle = on ? heat(Math.max(v, 0.06), 1) : (v > 0.1 ? '#1a1d16' : '#08090a');
+        g.fillRect(j * cell, (t - 1) * ch, Math.max(1, cell - (cell > 4 ? 1 : 0)), Math.max(1, ch - (ch > 4 ? 1 : 0)));
+      }
+      if (st.hover) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(0.5, (st.hover.t - 1) * ch + 0.5, w - 1, ch - 1); }
+      cv.setAttribute('aria-label', 'GELU gates of ' + U + ' hidden units in GPT-2 layer ' + s.l.layer + ' for each token; bright cells are kept.');
+      cv._dims = { cell: cell, ch: ch, U: U };
+    }
+
+    cv.addEventListener('pointermove', function (e) {
+      var d = cv._dims, b = cv.getBoundingClientRect(); if (!d) return;
+      var j = Math.floor((e.clientX - b.left) / d.cell), t = Math.floor((e.clientY - b.top) / d.ch) + 1;
+      if (j < 0 || j >= d.U || t < 1 || t >= L) return hideTip();
+      var s = shown[st.li];
+      st.hover = { t: t, j: j };
+      showTip(e, ['gate ' + s.gate[t][j].toFixed(2) + (kept(s, t, j) ? ', kept' : ', dropped'),
+        quote(toks[t]) + ', hidden unit ' + s.l.units[j] + ' of ' + nU]);
+      drawHeat();
+    });
+    cv.addEventListener('pointerleave', function () { st.hover = null; hideTip(); drawHeat(); });
+
+    function drawChart() {
+      var s = shown[st.li].l, NS = 'http://www.w3.org/2000/svg';
+      var W = right.clientWidth, Hh = Math.max(220, Math.min(300, W * 0.8));
+      var ml = 52, mr = 14, mt = 12, mb = 38, w = W - ml - mr, h = Hh - mt - mb;
+      svg.setAttribute('width', W); svg.setAttribute('height', Hh); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+      svg.setAttribute('aria-label', 'Output error of layer ' + s.layer + ' against the share of hidden units kept, for per-token and fixed choices.');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var X = function (v) { return ml + v * w; }, Y = function (v) { return mt + h - Math.min(1, v) * h; };
+      function add(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+        add('line', { x1: ml, x2: ml + w, y1: Y(t), y2: Y(t), class: t === 0 ? 'mx-base' : 'mx-grid' });
+        add('text', { x: ml - 6, y: Y(t) + 4, class: 'mx-tick', 'text-anchor': 'end' }).textContent = Math.round(t * 100) + '%';
+        add('text', { x: X(t), y: mt + h + 16, class: 'mx-tick', 'text-anchor': 'middle' }).textContent = Math.round(t * 100) + '%';
+      });
+      add('text', { x: ml + w / 2, y: Hh - 4, class: 'mx-axis', 'text-anchor': 'middle' }).textContent = 'Hidden units kept';
+      add('text', { x: 12, y: mt + h / 2, class: 'mx-axis', 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (mt + h / 2) + ')' }).textContent = 'Output error';
+      [[s.err_static, STA, '6 4', 'fixed'], [s.err_ctx, CTX, '', 'per token']].forEach(function (c) {
+        add('polyline', { points: M.keep.map(function (k, i) { return X(k) + ',' + Y(c[0][i]); }).join(' '), fill: 'none', stroke: c[1], 'stroke-width': 2, 'stroke-dasharray': c[2], 'stroke-linejoin': 'round' });
+        var i = M.keep.indexOf(0.5);
+        add('text', { x: X(0.5) + 8, y: Y(c[0][i]) + (c[3] === 'fixed' ? -10 : 22), class: 'mx-dlabel', style: 'fill:' + c[1] }).textContent = c[3];
+      });
+      var k = M.keep[st.ki];
+      add('line', { x1: X(k), x2: X(k), y1: mt, y2: mt + h, stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 3' });
+      add('circle', { cx: X(k), cy: Y(s.err_ctx[st.ki]), r: 5, fill: CTX, stroke: '#000', 'stroke-width': 2 });
+      add('circle', { cx: X(k), cy: Y(s.err_static[st.ki]), r: 5, fill: STA, stroke: '#000', 'stroke-width': 2 });
+      var cur = st.mode === 'ctx' ? s.err_ctx[st.ki] : s.err_static[st.ki];
+      add('circle', { cx: X(k), cy: Y(cur), r: 9, fill: 'none', stroke: '#fff', 'stroke-width': 2 });
+    }
+
+    function update() {
+      var s = shown[st.li].l, k = M.keep[st.ki];
+      layerBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === st.li ? 'true' : 'false'); });
+      modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.mode ? 'true' : 'false'); });
+      out.textContent = pct(k, 0) + ' (' + Math.round(k * nU) + ' of ' + nU + ')';
+      mC.b.textContent = pct(s.err_ctx[st.ki]); mC.sub.textContent = 'each token keeps its own top units';
+      mS.b.textContent = pct(s.err_static[st.ki]); mS.sub.textContent = 'one set of units for every token';
+      mG.b.textContent = pct(s.closed, 0); mG.sub.textContent = 'gate under 0.1, layer ' + s.layer;
+      drawHeat(); drawChart();
+    }
+    new ResizeObserver(function () { drawHeat(); drawChart(); }).observe(grid);
+    update();
   }
 })();
