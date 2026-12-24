@@ -120,6 +120,28 @@ Each of these experts holds 4.7 million weights, and each token touches one of t
 
 Because experts save compute but not memory, MoE inference leans hard on lever three. QMoE [[28]](#ref-28) compresses the 1.6-trillion-parameter Switch Transformer to under 1 bit per parameter, about 0.8 bits, with only minor loss of accuracy. A sparse structure on one side and very few bits on the other: the same pairing as the MatMul-free model, applied to experts.
 
+## The other half: channel mixing
+
+Every layer has two mixers. The one this post has studied so far mixes tokens with M. The other mixes channels: the MLP, which holds two thirds of the weights in each GPT-2 block. Read through the same lens, it raises a question. Do the three levers work on channels too?
+
+The first surprise is that the MLP is already a mixer built from data. GPT-2's MLP computes Y = GELU(X·W<sub>1</sub>)·W<sub>2</sub>, and GELU(h) is just h times a gate g(h) between 0 and 1 [[33]](#ref-33). So for each token x the MLP applies one matrix:
+
+<div class="mx mx-eqn">y = x · W<sub>1</sub> · diag(g(x·W<sub>1</sub>)) · W<sub>2</sub><small>W<sub>1</sub> and W<sub>2</sub> are fixed; the diagonal gate in the middle is built from the token</small></div>
+
+The middle factor plays the part that the softmax plays in attention: a cheap, data-dependent step between fixed projections. The SwiGLU MLPs of most current models make this explicit, with a second projection that computes the gate [[34]](#ref-34). And an expert layer, from the last section, is the same trick at the scale of whole blocks of units.
+
+When a gate is nearly shut, its unit adds almost nothing, and that is lever one for channels. If each token needs only some of the 3,072 hidden units, the rest can be skipped. Deja Vu [[35]](#ref-35) calls this *contextual sparsity*. It trains small predictors that guess which units and heads a token needs, and reports more than 2× faster generation for OPT-175B without loss of quality. The alternative is to remove the same units for every token, which is ordinary pruning. Here are both on GPT-2:
+
+{% include mixers/channels.html %}
+
+The per-token choice wins clearly. In layer 6, keeping 30% of the units per token leaves 35% error; a fixed set of units needs about 60% of them to match that. This is the same lesson as the sequence side, where data-dependent structure beat fixed structure. Our per-token choice is an oracle, though. It ranks the units by their real outputs, which a deployed system has to predict. GPT-2 is also a hard case: only 28% to 45% of its gates are nearly shut, depending on the layer, while the ReLU models that Deja Vu studied have far more exact zeros.
+
+Lever two has a long history on channels too, because W<sub>1</sub> and W<sub>2</sub> are just big matrices. SVD-LLM [[36]](#ref-36) replaces them with low-rank factors after training. Monarch Mixer [[37]](#ref-37) builds a whole model from Monarch matrices, products of block-diagonal matrices and permutations, and uses them to mix *both* tokens and channels. Qiu and colleagues [[38]](#ref-38) compared many such structures as replacements for dense layers and found that a block tensor-train family, which contains Monarch, beats dense layers at equal compute. At the far end of the expert idea, PEER [[39]](#ref-39) routes each token to a few of over a million single-unit experts. That is contextual sparsity again, learned in training rather than found afterwards.
+
+There is a real difference between the two halves, though. Tokens come in order, so M has a geometry: near and far, before and after. That is why banded, decaying, Toeplitz and semiseparable matrices fit it so well. Hidden units have no order. You can shuffle them, along with the matching rows of W<sub>2</sub>, and the model does not change. Channel structure therefore has to come from somewhere else: low rank, sparsity, block factorizations, or routing. To my eye, the counterpart of Mamba on the sequence side, a structured channel mixer whose structure depends on the data, is still mostly open ground. Experts and gated MLPs are the two simplest members of that family.
+
+Lever three, finally, is where channel mixing has had the most work of all. When a model generates one token at a time, most of the cost is reading the weights, so every bit saved on W<sub>1</sub> and W<sub>2</sub> pays off directly. GPTQ, AWQ, ShiftAddLLM and BitNet from earlier in this post are all, first of all, channel-mixer methods.
+
 ## Where the lens stops
 
 The view is about *what* M is, not *how* it is computed. FlashAttention, paged KV caches, batching and speculative decoding make the same M faster to evaluate or schedule. They are just as important, but they live on a different axis.
@@ -139,6 +161,7 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 - H2O keeps half its budget for recent tokens.
 - Quantization uses KIVI's grouping without its full-precision window.
 - The structured options are best fits, not trained models.
+- In the channel figure, the first token is left out of every error, because its MLP activations are outliers in every layer. Units are ranked by the size of their contribution to the output, |a<sub>j</sub>|·‖W<sub>2</sub> row j‖, after the unit's average output is moved into the bias. The fixed choice is ranked on this same passage, which flatters it.
 - The shift-add codes are fitted to the weights alone, by alternating least squares with every scale rounded to two powers of two.
 
 ## References
@@ -176,6 +199,13 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 <li id="ref-30">T. Dao, A. Gu. State Space Duality (Mamba-2), Goomba Lab blog, May 2024: <a href="https://goombalab.github.io/blog/2024/mamba2-part1-model/">Part I – The Model</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part2-theory/">Part II – The Theory</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part3-algorithm/">Part III – The Algorithm</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part4-systems/">Part IV – The Systems</a>.</li>
 <li id="ref-31">Goomba Lab blog. <a href="https://goombalab.github.io/blog/2024/distillation-part1-mohawk/">Cross-Architecture Distillation Part I – The MOHAWK Framework</a>. August 2024. Companion post to [17].</li>
 <li id="ref-32">A. Gu. <a href="https://goombalab.github.io/blog/2025/tradeoffs/">On the Tradeoffs of SSMs and Transformers</a>. Goomba Lab blog, July 2025.</li>
+<li id="ref-33">D. Hendrycks, K. Gimpel. <a href="https://arxiv.org/abs/1606.08415">Gaussian Error Linear Units (GELUs)</a>. 2016.</li>
+<li id="ref-34">N. Shazeer. <a href="https://arxiv.org/abs/2002.05202">GLU Variants Improve Transformer</a>. 2020.</li>
+<li id="ref-35">Z. Liu et al. <a href="https://arxiv.org/abs/2310.17157">Deja Vu: Contextual Sparsity for Efficient LLMs at Inference Time</a>. ICML 2023.</li>
+<li id="ref-36">X. Wang, Y. Zheng, Z. Wan, M. Zhang. <a href="https://arxiv.org/abs/2403.07378">SVD-LLM: Truncation-aware Singular Value Decomposition for Large Language Model Compression</a>. ICLR 2025.</li>
+<li id="ref-37">D. Y. Fu et al. <a href="https://arxiv.org/abs/2310.12109">Monarch Mixer: A Simple Sub-Quadratic GEMM-Based Architecture</a>. NeurIPS 2023.</li>
+<li id="ref-38">S. Qiu, A. Potapczynski, M. Finzi, M. Goldblum, A. G. Wilson. <a href="https://arxiv.org/abs/2406.06248">Compute Better Spent: Replacing Dense Layers with Structured Matrices</a>. ICML 2024.</li>
+<li id="ref-39">X. O. He. <a href="https://arxiv.org/abs/2407.04153">Mixture of A Million Experts</a>. 2024.</li>
 </ol>
 
 <script src="{{ '/assets/mixers/mixers-core.js' | relative_url }}"></script>
