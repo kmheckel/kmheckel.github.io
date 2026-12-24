@@ -146,7 +146,7 @@ For practitioners, I think the takeaway is that leak and clipping are not small 
 | −8 | 99.5% | 67.3% |
 | none | **99.9%** | 57.3% |
 
-When a value must survive silence, the trained networks keep it almost entirely below zero: erase the negative potentials at the end of the delay and accuracy falls from 99.9% to 25%; erase the positive ones and nothing happens. On digits, unlimited debt hurts, probably because it buries neurons so deep that they never fire again. These are toy tasks and small networks. Still, the lower bound on the membrane looks like a hyperparameter worth tuning, not a harmless clean-up.
+When a value must survive silence, the trained networks keep it almost entirely below zero: erase the negative potentials at the end of the delay and accuracy falls from 99.9% to 25%; erase the positive ones and nothing happens. On digits, unlimited debt hurts, probably because it buries neurons so deep that they never fire again. These are toy tasks and small networks, so please don't read the digits column as advice: I would not expect that gain to carry over to other tasks or neuron models.
 
 There is also a tidy hardware fact. With integer weights and thresholds and β = 1/2, a right shift that rounds *down* loses nothing: not one spike differs from exact arithmetic. Written as `v - (v >> 1)`, which rounds up, it does change spikes.
 
