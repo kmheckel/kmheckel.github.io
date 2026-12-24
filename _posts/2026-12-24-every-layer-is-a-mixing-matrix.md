@@ -85,11 +85,11 @@ Keys and values are numbers, and numbers can be stored in fewer bits. KIVI [[18]
 
 The sink shows up here too. Keep the first token at 16 bits and the 4-bit error on the induction head drops from 12% to 8%. Its outlier key no longer sets the scale for the tokens grouped with it.
 
-Weights are the other big store of numbers. GPTQ [[19]](#ref-19) and AWQ [[20]](#ref-20) quantize trained weights to about 4 bits. BitNet b1.58 [[21]](#ref-21) goes further and trains with ternary weights from the start: every weight is −1, 0 or +1, times one shared scale. The left panel below shows why training that way matters. Rounding GPT-2's trained weights to ternary after the fact distorts the values by 50%.
+Weights are the other big store of numbers. GPTQ [[19]](#ref-19) and AWQ [[20]](#ref-20) quantize trained weights to about 4 bits. BitNet b1.58 [[21]](#ref-21) goes further and trains with ternary weights from the start: every weight is −1, 0 or +1, times one shared scale. The first panel below shows why training that way matters. Rounding GPT-2's trained weights to ternary after the fact distorts the values by 50%.
 
 {% include mixers/weights.html %}
 
-The payoff is in the right panel. With weights in {−1, 0, +1} there is nothing left to multiply: each output is a sum and difference of inputs, scaled once at the end. Here 32% of the weights round to zero and cost nothing at all.
+The payoff is in the second panel. With weights in {−1, 0, +1} there is nothing left to multiply: each output is a sum and difference of inputs, scaled once at the end. Here 32% of the weights round to zero and cost nothing at all.
 
 *Scalable MatMul-free Language Modeling* [[22]](#ref-22) takes this to the end of the road. Its dense layers are ternary, which is lever three. Its token mixer is a gated recurrence that works one channel at a time. In matrix-mixer terms, that is one semiseparable M per channel, which is lever two. With both levers pulled, no matrix multiplications are left in the model.
 
