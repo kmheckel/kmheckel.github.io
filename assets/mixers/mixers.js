@@ -161,6 +161,7 @@
     shiftAdd(D);
     experts(D);
     channels(D);
+    lowRank(D);
   }
 
   // =============================================================== gallery
@@ -940,10 +941,10 @@
       r2.appendChild(b); b.dataset.v = m[0]; return b;
     });
     var prm = el('div', 'mx-param');
-    var lab = el('label'); lab.appendChild(el('span', null, 'Hidden units kept per token'));
+    var lab = el('label'); lab.appendChild(el('span', null, 'Hidden units kept'));
     var out = el('output'); lab.appendChild(out); prm.appendChild(lab);
     var rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = M.keep.length - 1; rng.step = 1; rng.value = st.ki;
-    rng.setAttribute('aria-label', 'Share of hidden units kept per token');
+    rng.setAttribute('aria-label', 'Share of hidden units kept');
     rng.addEventListener('input', function () { st.ki = +rng.value; update(); });
     prm.appendChild(rng);
     ctl.appendChild(r1); ctl.appendChild(r2); ctl.appendChild(prm);
@@ -989,7 +990,7 @@
       cv._dims = { cell: cell, ch: ch, U: U };
     }
 
-    cv.addEventListener('pointermove', function (e) {
+    function read(e) {
       var d = cv._dims, b = cv.getBoundingClientRect(); if (!d) return;
       var j = Math.floor((e.clientX - b.left) / d.cell), t = Math.floor((e.clientY - b.top) / d.ch) + 1;
       if (j < 0 || j >= d.U || t < 1 || t >= L) return hideTip();
@@ -998,8 +999,14 @@
       showTip(e, ['gate ' + s.gate[t][j].toFixed(2) + (kept(s, t, j) ? ', kept' : ', dropped'),
         quote(toks[t]) + ', hidden unit ' + s.l.units[j] + ' of ' + nU]);
       drawHeat();
-    });
-    cv.addEventListener('pointerleave', function () { st.hover = null; hideTip(); drawHeat(); });
+    }
+    function clear() { st.hover = null; hideTip(); drawHeat(); }
+    cv.addEventListener('pointermove', read);
+    // A touch leaves as soon as the finger lifts, so keep a tapped cell's tip until the next tap or scroll.
+    cv.addEventListener('click', read);
+    cv.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') clear(); });
+    document.addEventListener('pointerdown', function (e) { if (st.hover && e.target !== cv) clear(); });
+    window.addEventListener('scroll', function () { if (st.hover) clear(); }, { passive: true });
 
     function drawChart() {
       var s = shown[st.li].l, NS = 'http://www.w3.org/2000/svg';
@@ -1020,7 +1027,7 @@
       [[s.err_static, STA, '6 4', 'fixed'], [s.err_ctx, CTX, '', 'per token']].forEach(function (c) {
         add('polyline', { points: M.keep.map(function (k, i) { return X(k) + ',' + Y(c[0][i]); }).join(' '), fill: 'none', stroke: c[1], 'stroke-width': 2, 'stroke-dasharray': c[2], 'stroke-linejoin': 'round' });
         var i = M.keep.indexOf(0.5);
-        add('text', { x: X(0.5) + 8, y: Y(c[0][i]) + (c[3] === 'fixed' ? -10 : 22), class: 'mx-dlabel', style: 'fill:' + c[1] }).textContent = c[3];
+        add('text', { x: X(0.5) + (c[3] === 'fixed' ? 8 : -4), y: Y(c[0][i]) + (c[3] === 'fixed' ? -10 : 16), 'text-anchor': c[3] === 'fixed' ? 'start' : 'end', class: 'mx-dlabel', style: 'fill:' + c[1] }).textContent = c[3];
       });
       var k = M.keep[st.ki];
       add('line', { x1: X(k), x2: X(k), y1: mt, y2: mt + h, stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 3' });
@@ -1041,6 +1048,112 @@
       drawHeat(); drawChart();
     }
     new ResizeObserver(function () { drawHeat(); drawChart(); }).observe(grid);
+    update();
+  }
+  // ============================================================ low rank
+  function lowRank(D) {
+    var box = $('#mx-lowrank'), M = D.mlp;
+    if (!box || !M) return;
+    var shown = M.layers.filter(function (l) { return l.ranks; });
+    var dense = M.width * M.hidden, perRank = M.width + M.hidden;
+    var cost = function (r) { return r * perRank / dense; };
+    var st = { li: 2, ri: 4 };
+    var CTX = '#b5e853', STA = '#9a9a9a';
+    var NS = 'http://www.w3.org/2000/svg';
+
+    var ctl = el('div', 'mx-ch-ctl');
+    var r1 = el('div', 'mx-row'); r1.appendChild(el('span', 'mx-ch-lab', 'Layer'));
+    var layerBtns = shown.map(function (s, i) {
+      var b = el('button', 'mx-chip', String(s.layer)); b.type = 'button';
+      b.addEventListener('click', function () { st.li = i; update(); });
+      r1.appendChild(b); return b;
+    });
+    var prm = el('div', 'mx-param');
+    var lab = el('label'); lab.appendChild(el('span', null, 'Rank of W₁ and W₂'));
+    var out = el('output'); lab.appendChild(out); prm.appendChild(lab);
+    var rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = shown[0].ranks.length - 1; rng.step = 1; rng.value = st.ri;
+    rng.setAttribute('aria-label', 'Rank kept in both MLP weight matrices');
+    rng.addEventListener('input', function () { st.ri = +rng.value; update(); });
+    prm.appendChild(rng);
+    ctl.appendChild(r1); ctl.appendChild(prm);
+
+    var grid = el('div', 'mx-ch-grid mx-lr-grid');
+    var mkPanel = function (title) {
+      var p = el('div', 'mx-panel'); p.appendChild(el('h4', 'mx-ptitle', title));
+      var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'mx-svg'); svg.setAttribute('role', 'img');
+      p.appendChild(svg); grid.appendChild(p); return svg;
+    };
+    var sv1 = mkPanel('How much of each weight matrix a rank captures');
+    var sv2 = mkPanel('Error against compute');
+    var mets = el('div', 'mx-metrics');
+    var mk = function (name) {
+      var m = el('div', 'mx-metric'); m.appendChild(el('span', 'mx-mname', name));
+      var b = el('b'); m.appendChild(b); var sub = el('span'); m.appendChild(sub); mets.appendChild(m);
+      return { b: b, sub: sub };
+    };
+    var mP = mk('Error, plain SVD'), mW = mk('Error, activation-aware SVD'), mC = mk('Error, per-token units');
+    box.insertBefore(mets, box.firstChild);
+    box.insertBefore(grid, mets);
+    box.insertBefore(ctl, grid);
+
+    function axes(svg, xmax, ymax, xlab, ylab, xfmt) {
+      var W = svg.parentNode.clientWidth, Hh = Math.max(220, Math.min(300, W * 0.8));
+      var ml = 52, mr = 14, mt = 12, mb = 38, w = W - ml - mr, h = Hh - mt - mb;
+      svg.setAttribute('width', W); svg.setAttribute('height', Hh); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var X = function (v) { return ml + Math.min(xmax, v) / xmax * w; }, Y = function (v) { return mt + h - Math.min(ymax, v) / ymax * h; };
+      var add = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+        add('line', { x1: ml, x2: ml + w, y1: Y(t * ymax), y2: Y(t * ymax), class: t === 0 ? 'mx-base' : 'mx-grid' });
+        add('text', { x: ml - 6, y: Y(t * ymax) + 4, class: 'mx-tick', 'text-anchor': 'end' }).textContent = Math.round(t * ymax * 100) + '%';
+        add('text', { x: X(t * xmax), y: mt + h + 16, class: 'mx-tick', 'text-anchor': 'middle' }).textContent = xfmt(t * xmax);
+      });
+      add('text', { x: ml + w / 2, y: Hh - 4, class: 'mx-axis', 'text-anchor': 'middle' }).textContent = xlab;
+      add('text', { x: 12, y: mt + h / 2, class: 'mx-axis', 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (mt + h / 2) + ')' }).textContent = ylab;
+      return { X: X, Y: Y, add: add, mt: mt, h: h, xmax: xmax };
+    }
+    function line(A, pts, color, dash, label, li, dy) {
+      A.add('polyline', { points: pts.map(function (p) { return A.X(p[0]) + ',' + A.Y(p[1]); }).join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash || '', 'stroke-linejoin': 'round' });
+      if (label) {
+        var p = pts[li], x = A.X(p[0]), endA = p[0] > 0.55 * (A.xmax || 1);
+        A.add('text', { x: x + (endA ? -6 : 6), y: A.Y(p[1]) + (dy || 0), class: 'mx-dlabel', 'text-anchor': endA ? 'end' : 'start', style: 'fill:' + color }).textContent = label;
+      }
+    }
+    function interp(xs, ys, x) {
+      for (var i = 1; i < xs.length; i++) if (x <= xs[i]) { var u = (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i - 1] + u * (ys[i] - ys[i - 1]); }
+      return ys[ys.length - 1];
+    }
+
+    function draw() {
+      var s = shown[st.li], r = s.ranks[st.ri], c = cost(r), full = M.width;
+      // spectrum panel
+      var A = axes(sv1, 1, 1, 'Rank kept, share of full (' + full + ')', 'Weight energy kept', function (v) { return Math.round(v * 100) + '%'; });
+      sv1.setAttribute('aria-label', 'Share of squared singular values kept against rank, for W1 and W2 of GPT-2 layer ' + s.layer + '.');
+      line(A, [[0, 0], [0.45, 0.45], [1, 1]], '#666', '2 4', 'flat spectrum', 1, 24);
+      var s1 = [[0, 0]].concat(s.spec_w1.map(function (p) { return [p[0] / full, p[1]]; }));
+      line(A, s1, STR, '');
+      line(A, [[0, 0]].concat(s.spec_w2.map(function (p) { return [p[0] / full, p[1]]; })), '#f2a06b', '6 4');
+      var lp = s1.filter(function (p) { return p[0] >= 0.3; })[0];
+      A.add('text', { x: A.X(lp[0]) + 4, y: A.Y(lp[1]) + 20, class: 'mx-dlabel', style: 'fill:' + STR }).textContent = 'W₁ solid, W₂ dashed';
+      A.add('line', { x1: A.X(r / full), x2: A.X(r / full), y1: A.mt, y2: A.mt + A.h, stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 3' });
+      // error panel
+      var B = axes(sv2, 1, 1.2, 'MLP multiply-adds, share of full', 'Output error', function (v) { return Math.round(v * 100) + '%'; });
+      sv2.setAttribute('aria-label', 'Output error of GPT-2 layer ' + s.layer + ' MLP against compute, for low rank and for dropping hidden units.');
+      line(B, M.keep.map(function (k, i) { return [k, s.err_static[i]]; }), STA, '6 4', 'fixed units', 9, -8);
+      line(B, M.keep.map(function (k, i) { return [k, s.err_ctx[i]]; }), CTX, '', 'per-token units', 7, 18);
+      line(B, s.ranks.map(function (q, i) { return [cost(q), s.err_svd[i]]; }), STR, '2 3', 'plain SVD', 5, -8);
+      line(B, s.ranks.map(function (q, i) { return [cost(q), s.err_white[i]]; }), STR, '', 'activation-aware', 8, -10);
+      B.add('line', { x1: B.X(c), x2: B.X(c), y1: B.mt, y2: B.mt + B.h, stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 3' });
+      B.add('circle', { cx: B.X(c), cy: B.Y(s.err_white[st.ri]), r: 8, fill: 'none', stroke: '#fff', 'stroke-width': 2 });
+      var ec = interp(M.keep, s.err_ctx, c);
+      out.textContent = r + ' of ' + full + ' (' + pct(c, 0) + ' of the MLP\'s multiply-adds)';
+      mP.b.textContent = pct(s.err_svd[st.ri]); mP.sub.textContent = 'keep the largest singular values';
+      mW.b.textContent = pct(s.err_white[st.ri]); mW.sub.textContent = 'weighted by real inputs, as in SVD-LLM';
+      mC.b.textContent = pct(ec); mC.sub.textContent = 'same compute, from the figure above';
+      layerBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === st.li ? 'true' : 'false'); });
+    }
+    function update() { draw(); }
+    new ResizeObserver(draw).observe(grid);
     update();
   }
 })();

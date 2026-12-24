@@ -122,11 +122,11 @@ Because experts save compute but not memory, MoE inference leans hard on lever t
 
 ## The other half: channel mixing
 
-Every layer has two mixers. The one this post has studied so far mixes tokens with M. The other mixes channels: the MLP, which holds two thirds of the weights in each GPT-2 block. Read through the same lens, it raises a question. Do the three levers work on channels too?
+Experts are one kind of channel mixer. GPT-2 uses the plainer and older kind, a dense MLP, and it holds two thirds of the weights in each block. The last section wrote the channel mixer as a single matrix W. Now look inside it, and ask whether all three levers work on channels too.
 
-The first surprise is that the MLP is already a mixer built from data. GPT-2's MLP computes Y = GELU(X·W<sub>1</sub>)·W<sub>2</sub>, and GELU(h) is just h times a gate g(h) between 0 and 1 [[33]](#ref-33). So for each token x the MLP applies one matrix:
+The first surprise is that the MLP is already a mixer built from data. For a token x, GPT-2's MLP computes h = x·W<sub>1</sub> + b<sub>1</sub> and then y = GELU(h)·W<sub>2</sub> + b<sub>2</sub>. GELU(h) is just h times a gate g(h) between 0 and 1 [[33]](#ref-33). So, apart from the two fixed bias vectors, the MLP applies one matrix to each token, W<sub>1</sub>·diag(g(h))·W<sub>2</sub>:
 
-<div class="mx mx-eqn">y = x · W<sub>1</sub> · diag(g(x·W<sub>1</sub>)) · W<sub>2</sub><small>W<sub>1</sub> and W<sub>2</sub> are fixed; the diagonal gate in the middle is built from the token</small></div>
+<div class="mx mx-eqn">y = (x · W<sub>1</sub> + b<sub>1</sub>) · diag(g(h)) · W<sub>2</sub> + b<sub>2</sub><small>W<sub>1</sub>, W<sub>2</sub>, b<sub>1</sub> and b<sub>2</sub> are fixed; the diagonal gate in the middle is built from the token</small></div>
 
 The middle factor plays the part that the softmax plays in attention: a cheap, data-dependent step between fixed projections. The SwiGLU MLPs of most current models make this explicit, with a second projection that computes the gate [[34]](#ref-34). And an expert layer, from the last section, is the same trick at the scale of whole blocks of units.
 
@@ -134,11 +134,19 @@ When a gate is nearly shut, its unit adds almost nothing, and that is lever one 
 
 {% include mixers/channels.html %}
 
-The per-token choice wins clearly. In layer 6, keeping 30% of the units per token leaves 35% error; a fixed set of units needs about 60% of them to match that. This is the same lesson as the sequence side, where data-dependent structure beat fixed structure. Our per-token choice is an oracle, though. It ranks the units by their real outputs, which a deployed system has to predict. GPT-2 is also a hard case: only 28% to 45% of its gates are nearly shut, depending on the layer, while the ReLU models that Deja Vu studied have far more exact zeros.
+The per-token choice wins at most settings. In layer 6, keeping 30% of the units per token leaves 35% error; a fixed set of units needs about 60% of them to match that. The gap can close when very few units are kept. In layer 11, the fixed set does better between 5% and 15%, probably because ranking units one at a time ignores how their outputs cancel each other. This is the same lesson as the sequence side, where data-dependent structure beat fixed structure. Our per-token choice is an oracle, though. It ranks the units by their real outputs, which a deployed system has to predict. GPT-2 is also a hard case: only 28% to 45% of its gates are nearly shut, depending on the layer, while the OPT models at the centre of Deja Vu use ReLU, which gives exact zeros.
 
-Lever two has a long history on channels too, because W<sub>1</sub> and W<sub>2</sub> are just big matrices. SVD-LLM [[36]](#ref-36) replaces them with low-rank factors after training. Monarch Mixer [[37]](#ref-37) builds a whole model from Monarch matrices, products of block-diagonal matrices and permutations, and uses them to mix *both* tokens and channels. Qiu and colleagues [[38]](#ref-38) compared many such structures as replacements for dense layers and found that a block tensor-train family, which contains Monarch, beats dense layers at equal compute. At the far end of the expert idea, PEER [[39]](#ref-39) routes each token to a few of over a million single-unit experts. That is contextual sparsity again, learned in training rather than found afterwards.
+Lever two has a long history on channels too, because W<sub>1</sub> and W<sub>2</sub> are just big matrices. The simplest structure is low rank: keep the top r directions of each matrix from its singular value decomposition, so that W becomes two thin matrices. On the sequence side, low rank was nearly free for the broad head. Here is the same test on GPT-2's MLP:
 
-There is a real difference between the two halves, though. Tokens come in order, so M has a geometry: near and far, before and after. That is why banded, decaying, Toeplitz and semiseparable matrices fit it so well. Hidden units have no order. You can shuffle them, along with the matching rows of W<sub>2</sub>, and the model does not change. Channel structure therefore has to come from somewhere else: low rank, sparsity, block factorizations, or routing. To my eye, the counterpart of Mamba on the sequence side, a structured channel mixer whose structure depends on the data, is still mostly open ground. Experts and gated MLPs are the two simplest members of that family.
+{% include mixers/lowrank.html %}
+
+The first panel explains the result. The MLP weights have no small set of dominant directions. A tenth of the rank keeps only about 30% of each matrix's energy, and half the rank keeps about 80%. Both curves sit close to the diagonal, where every direction would matter equally. Cutting them hurts at once. In layer 6, rank 96 costs 16% of the MLP's compute and leaves an error above 100%, while dropping hidden units per token at that compute leaves about 54%. Even at rank 614, which costs as much as the full layer, the better of the two low-rank fits still misses by 42%.
+
+Weighting the cut by real inputs helps a lot. This is the core idea of SVD-LLM [[36]](#ref-36): drop the directions that change X·W the least, not the ones with the smallest singular values. Our activation-aware fit lowers the error at every rank in four of the five layers shown, but it does not close the gap. Methods like SVD-LLM also update the remaining weights afterwards and are judged on downstream quality, not on one layer's output. Still, the picture fits what the post has found so far: a structure must match the matrix it replaces. Some attention heads, like the broad head, are nearly low rank. The MLP, trained to store many unrelated facts, is not.
+
+Other structures fit better. Monarch Mixer [[37]](#ref-37) builds a whole model from Monarch matrices, products of block-diagonal matrices and permutations, and uses them to mix *both* tokens and channels. Qiu and colleagues [[38]](#ref-38) compared many such structures as replacements for dense layers and found that a block tensor-train family, which contains Monarch, beats dense layers at equal compute on several tasks. At the far end of the expert idea, PEER [[39]](#ref-39) routes each token to a small set, 128 by default, of over a million single-unit experts. That is contextual sparsity again, learned in training rather than found afterwards.
+
+There is a real difference between the two halves, though. Tokens come in order, so M has a geometry: near and far, before and after. That is why banded, decaying, Toeplitz and semiseparable matrices fit it so well. Hidden units have no order. You can shuffle them, along with the matching columns of W<sub>1</sub>, entries of b<sub>1</sub> and rows of W<sub>2</sub>, and the model does not change. Channel structure therefore has to come from somewhere else: low rank, sparsity, block factorizations, or routing. To my eye, the counterpart of Mamba on the sequence side, a structured channel mixer whose structure depends on the data, is still mostly open ground. Experts and gated MLPs are the two simplest members of that family.
 
 Lever three, finally, is where channel mixing has had the most work of all. When a model generates one token at a time, most of the cost is reading the weights, so every bit saved on W<sub>1</sub> and W<sub>2</sub> pays off directly. GPTQ, AWQ, ShiftAddLLM and BitNet from earlier in this post are all, first of all, channel-mixer methods.
 
@@ -155,6 +163,8 @@ The data comes from the Hugging Face checkpoints of GPT-2 small, Mamba-2 (130M) 
 - The softmax recomputed from the stored queries and keys matches GPT-2's own attention to within 1 × 10<sup>−6</sup>.
 - Each Mamba-2 matrix, multiplied by its inputs, reproduces the layer's scan output to within 1 × 10<sup>−6</sup>.
 
+The channel figure's gates and errors come from a second script, [`_tools/extract_channels.py`](https://github.com/kmheckel/kmheckel.github.io/blob/main/_tools/extract_channels.py). It checks that the MLP rebuilt from the gate equation matches GPT-2's own MLP output in every layer, to within about 1 × 10<sup>−6</sup> of the largest output.
+
 Everything else, from eviction and merging to the least-squares fits and quantization, runs in your browser in [`mixers-core.js`](https://github.com/kmheckel/kmheckel.github.io/blob/main/assets/mixers/mixers-core.js). The simplifications are worth stating plainly:
 
 - Merging only joins neighbouring keys.
@@ -162,6 +172,7 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 - Quantization uses KIVI's grouping without its full-precision window.
 - The structured options are best fits, not trained models.
 - In the channel figure, the first token is left out of every error, because its MLP activations are outliers in every layer. Units are ranked by the size of their contribution to the output, |a<sub>j</sub>|·‖W<sub>2</sub> row j‖, after the unit's average output is moved into the bias. The fixed choice is ranked on this same passage, which flatters it.
+- The low-rank figure cuts W<sub>1</sub> and W<sub>2</sub> to the same rank r, at a cost of r·(768 + 3,072) multiply-adds against 768 × 3,072 for the dense matrices, so rank 614 costs as much as the full layer. The activation-aware fit whitens each matrix with the covariance of its inputs on a separate calibration text (403 tokens, with light damping), truncates, and maps back.
 - The shift-add codes are fitted to the weights alone, by alternating least squares with every scale rounded to two powers of two.
 
 ## References
