@@ -8,6 +8,8 @@ permalink: /blog/
 
 Writing on things I'm building, learning, and thinking about.
 
+[Browse by tag](/blog/tags/) · [RSS feed](/feed.xml)
+
 ---
 
 <ul>
@@ -17,7 +19,7 @@ Writing on things I'm building, learning, and thinking about.
     <span style="color: #888; font-size: 0.85em;"> — {{ post.date | date: "%B %-d, %Y" }}</span>
     {% if post.tags.size > 0 %}
       <span style="font-size: 0.8em; color: #666;">
-        {% for tag in post.tags %}[{{ tag }}] {% endfor %}
+        {% for tag in post.tags %}[{% include tag-link.html tag=tag %}] {% endfor %}
       </span>
     {% endif %}
     {% if post.description %}
