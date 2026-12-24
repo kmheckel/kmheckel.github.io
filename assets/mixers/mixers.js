@@ -940,10 +940,10 @@
       r2.appendChild(b); b.dataset.v = m[0]; return b;
     });
     var prm = el('div', 'mx-param');
-    var lab = el('label'); lab.appendChild(el('span', null, 'Hidden units kept per token'));
+    var lab = el('label'); lab.appendChild(el('span', null, 'Hidden units kept'));
     var out = el('output'); lab.appendChild(out); prm.appendChild(lab);
     var rng = el('input'); rng.type = 'range'; rng.min = 0; rng.max = M.keep.length - 1; rng.step = 1; rng.value = st.ki;
-    rng.setAttribute('aria-label', 'Share of hidden units kept per token');
+    rng.setAttribute('aria-label', 'Share of hidden units kept');
     rng.addEventListener('input', function () { st.ki = +rng.value; update(); });
     prm.appendChild(rng);
     ctl.appendChild(r1); ctl.appendChild(r2); ctl.appendChild(prm);
@@ -989,7 +989,7 @@
       cv._dims = { cell: cell, ch: ch, U: U };
     }
 
-    cv.addEventListener('pointermove', function (e) {
+    function read(e) {
       var d = cv._dims, b = cv.getBoundingClientRect(); if (!d) return;
       var j = Math.floor((e.clientX - b.left) / d.cell), t = Math.floor((e.clientY - b.top) / d.ch) + 1;
       if (j < 0 || j >= d.U || t < 1 || t >= L) return hideTip();
@@ -998,8 +998,14 @@
       showTip(e, ['gate ' + s.gate[t][j].toFixed(2) + (kept(s, t, j) ? ', kept' : ', dropped'),
         quote(toks[t]) + ', hidden unit ' + s.l.units[j] + ' of ' + nU]);
       drawHeat();
-    });
-    cv.addEventListener('pointerleave', function () { st.hover = null; hideTip(); drawHeat(); });
+    }
+    function clear() { st.hover = null; hideTip(); drawHeat(); }
+    cv.addEventListener('pointermove', read);
+    // A touch leaves as soon as the finger lifts, so keep a tapped cell's tip until the next tap or scroll.
+    cv.addEventListener('click', read);
+    cv.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') clear(); });
+    document.addEventListener('pointerdown', function (e) { if (st.hover && e.target !== cv) clear(); });
+    window.addEventListener('scroll', function () { if (st.hover) clear(); }, { passive: true });
 
     function drawChart() {
       var s = shown[st.li].l, NS = 'http://www.w3.org/2000/svg';
@@ -1020,7 +1026,7 @@
       [[s.err_static, STA, '6 4', 'fixed'], [s.err_ctx, CTX, '', 'per token']].forEach(function (c) {
         add('polyline', { points: M.keep.map(function (k, i) { return X(k) + ',' + Y(c[0][i]); }).join(' '), fill: 'none', stroke: c[1], 'stroke-width': 2, 'stroke-dasharray': c[2], 'stroke-linejoin': 'round' });
         var i = M.keep.indexOf(0.5);
-        add('text', { x: X(0.5) + 8, y: Y(c[0][i]) + (c[3] === 'fixed' ? -10 : 22), class: 'mx-dlabel', style: 'fill:' + c[1] }).textContent = c[3];
+        add('text', { x: X(0.5) + (c[3] === 'fixed' ? 8 : -4), y: Y(c[0][i]) + (c[3] === 'fixed' ? -10 : 16), 'text-anchor': c[3] === 'fixed' ? 'start' : 'end', class: 'mx-dlabel', style: 'fill:' + c[1] }).textContent = c[3];
       });
       var k = M.keep[st.ki];
       add('line', { x1: X(k), x2: X(k), y1: mt, y2: mt + h, stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 3' });
