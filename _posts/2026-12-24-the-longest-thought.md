@@ -10,7 +10,7 @@ tags: [spiking-neural-networks, busy-beaver, coq, computability]
 
 Here is a question that sounds as if it should have a small answer. Take a handful of spiking neurons, wire them together, and kick one of them once. Spikes excite and inhibit, the activity rattles around, and one day, perhaps, everything falls silent for good. **How long can a tiny spiking brain stay active before it stops?**
 
-This is the *busy beaver* game. Tibor Rado posed it in 1962 for Turing machines: among all machines with n states that eventually halt, which one runs the longest? He showed that no program can compute the answer for every n [[1]](#ref-1), and Scott Aaronson's survey shows that the same recipe works for any model of computation [[2]](#ref-2). For five-state Turing machines the answer, 47,176,870 steps, was settled in 2025 by the bbchallenge collaboration, with a proof checked by the Coq proof assistant [[3]](#ref-3).
+This is the *busy beaver* game. Tibor Rado posed it in 1962 for Turing machines: among all machines with n states that eventually halt, which one runs the longest? He showed that no program can compute the answer for every n [[1]](#ref-1), and Scott Aaronson's survey shows that the same recipe works for any model of computation [[2]](#ref-2). For five-state Turing machines the answer, 47,176,870 steps, was settled in 2024 by the bbchallenge collaboration, with a proof checked by the Coq proof assistant and written up in 2025 [[3]](#ref-3).
 
 I played the same game with the simplest spiking neuron that still has memory:
 
