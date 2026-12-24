@@ -1,0 +1,29 @@
+<figure class="lt lt-fig" aria-label="How the five-neuron champion counts">
+  <div class="lt-two">
+    <div>
+      <h4>One lap, by the remainder of c</h4>
+      <div class="lt-scroll"><table class="lt-table">
+        <thead><tr><th>state G(x, c)</th><th>becomes</th><th>in ticks</th></tr></thead>
+        <tbody>
+          <tr><td>c ≥ 3</td><td>G(2x + 8, c − 3)</td><td>4x + 15</td></tr>
+          <tr><td>c = 2</td><td>G(2x + 20, x + 2)</td><td>8x + 54</td></tr>
+          <tr><td>c = 1</td><td>G(2x + 18, x + 2)</td><td>8x + 50</td></tr>
+          <tr class="lt-fatal"><td>c = 0</td><td>silence</td><td>3x + 10</td></tr>
+        </tbody>
+      </table></div>
+      <p class="lt-cap">G(x, c) is the state with potentials (1, 2, −c, 1, −x): two debts, x on neuron 4 and c on neuron 2. The rule holds for every x ≥ 4 (Coq).</p>
+    </div>
+    <div>
+      <h4>The five eras of its life</h4>
+      <ol class="lt-eras">
+        <li><b>tick 80</b><span>reaches G(26, 5)</span></li>
+        <li><b>era 1</b><span>1 doubling, then c = 2: survive</span></li>
+        <li><b>era 2</b><span>20 doublings, then c = 2: survive</span></li>
+        <li><b>era 3</b><span>51,729,747 doublings, then c = 1: survive</span></li>
+        <li><b>era 4</b><span>a tower-sized number of doublings, then c = 1: survive</span></li>
+        <li class="lt-fatal"><b>era 5</b><span>a tower-sized number of doublings, then c = 0: silence</span></li>
+      </ol>
+      <p class="lt-cap">Each survival turns the doubled debt x into the next countdown c, so each era is exponentially longer than the one before.</p>
+    </div>
+  </div>
+</figure>

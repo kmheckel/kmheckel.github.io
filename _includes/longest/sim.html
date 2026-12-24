@@ -1,0 +1,29 @@
+<figure class="lt lt-fig lt-wide" id="lt-sim" aria-label="A spiking network you can run">
+  <div class="lt-row"><span class="lt-rlabel">Network</span><div class="lt-presets lt-row" role="group" aria-label="Preset networks"></div></div>
+  <div class="lt-sim-grid">
+    <div class="lt-main">
+      <div class="lt-readout"><b class="lt-tick" aria-live="off">tick 0</b><span class="lt-status" aria-live="polite"></span></div>
+      <canvas class="lt-raster" role="img" aria-label="Spike raster"></canvas>
+      <div class="lt-bars" aria-hidden="true"></div>
+      <div class="lt-row lt-controls">
+        <button type="button" class="lt-btn lt-step">Step</button>
+        <button type="button" class="lt-btn lt-play" aria-pressed="false">Play</button>
+        <button type="button" class="lt-btn lt-reset">Reset</button>
+        <span class="lt-rlabel lt-sp">Speed</span><div class="lt-speeds lt-row" role="group" aria-label="Speed"></div>
+      </div>
+      <p class="lt-note"></p>
+      <p class="lt-exact" aria-live="polite"></p>
+    </div>
+    <div class="lt-edit">
+      <span class="lt-rlabel">Weights: row i is what neuron i receives from each column. Click to cycle 0, +, −.</span>
+      <div class="lt-matrix"></div>
+      <div class="lt-row">
+        <button type="button" class="lt-btn lt-small lt-add">+ neuron</button>
+        <button type="button" class="lt-btn lt-small lt-del">− neuron</button>
+      </div>
+      <label class="lt-rlabel" for="lt-text">Or type it (rows separated by /)</label>
+      <input id="lt-text" class="lt-text" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+    </div>
+  </div>
+  <figcaption>Top: one row per neuron, one column per tick; a green cell is a spike. Bottom: each neuron's potential now. Green above the line will fire on the next tick; blue below the line is debt, inhibition that must be paid back first. There is no leak, so debt is never forgotten. Neuron 0 gets one kick at tick 0 and nothing else enters from outside.</figcaption>
+</figure>

@@ -1,0 +1,16 @@
+<figure class="lt lt-fig" id="lt-cryptid" aria-label="Following the open network's rule">
+  <canvas class="lt-cchart" role="img" aria-label="Distance to the nearest perfect square at each restart"></canvas>
+  <div class="lt-legend"><span><i class="lt-key lt-key-dot"></i>at each restart: distance from Δ to the nearest perfect square, as a fraction of √Δ (its typical size), on a log scale</span></div>
+  <div class="lt-scroll"><table class="lt-table lt-ctable">
+    <thead><tr><th>restart</th><th>X</th><th>D</th><th>digits of Δ</th><th>distance</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="lt-row lt-controls">
+    <button type="button" class="lt-btn lt-c1">Next restart</button>
+    <button type="button" class="lt-btn lt-c100">Run 100</button>
+    <button type="button" class="lt-btn lt-c1000">Run 1,000</button>
+    <button type="button" class="lt-btn lt-c0">Start again</button>
+  </div>
+  <p class="lt-cv" aria-live="polite"></p>
+  <figcaption>The rule of the open network <code>+-+-+/++--+/-++-+/-+++-/--0++</code>, run exactly in your browser from (1, 1, 1). At each restart Δ = (2X + 1)² + 24D + 72. The network dies in the coming run of laps only if Δ is a perfect square with the right remainder mod 6, which would put a dot on the orange line. Numbers like 4.06e332 are written with their leading digits and their power of ten.</figcaption>
+</figure>
