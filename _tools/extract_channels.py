@@ -12,7 +12,7 @@ import base64, json, math, os
 import numpy as np
 import torch
 from transformers import GPT2LMHeadModel, GPT2TokenizerFast
-from passage import PASSAGE
+from passage import PASSAGE, CALIBRATION
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "mixers", "data.json")
 SHOW_LAYERS = [0, 3, 6, 9, 11]
@@ -40,6 +40,36 @@ for l, blk in enumerate(gpt.transformer.h):
         lambda m, i, o, l=l: cap.__setitem__(l, (i[0][0].detach().numpy().astype(np.float64), o[0].detach().numpy().astype(np.float64))))
 with torch.no_grad():
     gpt(torch.tensor([ids]))
+main_cap = dict(cap)
+cal_ids = [tok.bos_token_id] + tok(CALIBRATION)["input_ids"]
+cap.clear()
+with torch.no_grad():
+    gpt(torch.tensor([cal_ids]))
+cal_cap = dict(cap)
+cap.clear(); cap.update(main_cap)
+print("calibration tokens", len(cal_ids))
+RANKS = [8, 16, 32, 64, 96, 128, 192, 256, 384, 512, 614]
+
+
+def trunc(W, r):
+    U, S, Vt = np.linalg.svd(W, full_matrices=False)
+    return (U[:, :r] * S[:r]) @ Vt[:r], S
+
+
+def trunc_white(W, Xc, r):
+    """SVD-LLM-style: truncate in the whitened space of the inputs Xc, so the
+    dropped directions are the ones that change X W the least."""
+    C = Xc.T @ Xc
+    C += 1e-2 * np.trace(C) / len(C) * np.eye(len(C))
+    Lc = np.linalg.cholesky(C)
+    U, S, Vt = np.linalg.svd(Lc.T @ W, full_matrices=False)
+    return np.linalg.solve(Lc.T, (U[:, :r] * S[:r]) @ Vt[:r]), S
+
+
+def energy(S, n=64):
+    e = np.cumsum(S ** 2) / np.sum(S ** 2)
+    idx = np.unique(np.round(np.linspace(0, len(S) - 1, n)).astype(int))
+    return [[int(i + 1), round(float(e[i]), 4)] for i in idx]
 
 layers = []
 for l, blk in enumerate(gpt.transformer.h):
@@ -74,6 +104,24 @@ for l, blk in enumerate(gpt.transformer.h):
     closed = float((G[T] < 0.1).mean())
     entry = {"layer": l, "err_ctx": err_ctx, "err_static": err_static, "closed": closed, "check": chk}
     if l in SHOW_LAYERS:
+        Xcal = cal_cap[l][0][1:]
+        Hcal = Xcal @ W1 + b1
+        Acal = Hcal * gate(Hcal)
+        err_svd, err_white = [], []
+        _, S1 = trunc(W1, 1); _, S2 = trunc(W2, 1)
+        _, S1w = trunc_white(W1, Xcal, 1)
+        for r in RANKS:
+            for name, f1, f2, dest in (("svd", lambda: trunc(W1, r)[0], lambda: trunc(W2, r)[0], err_svd),
+                                       ("white", lambda: trunc_white(W1, Xcal, r)[0], lambda: trunc_white(W2, Acal, r)[0], dest_w := err_white)):
+                V1, V2 = f1(), f2()
+                Hr = X @ V1 + b1
+                Yr = (Hr * gate(Hr)) @ V2 + blk.mlp.c_proj.bias.detach().numpy()
+                dest.append(float(np.linalg.norm(Yr[T] - Y[T]) / np.linalg.norm(Y[T])))
+        entry["ranks"] = RANKS
+        entry["err_svd"] = err_svd
+        entry["err_white"] = err_white
+        entry["spec_w1"] = energy(S1); entry["spec_w2"] = energy(S2); entry["spec_w1_white"] = energy(S1w)
+        print("   svd", " ".join("%.2f" % e for e in err_svd), "| white", " ".join("%.2f" % e for e in err_white))
         var = G[T].std(0)
         pick = np.argsort(-var)[:UNITS]
         pick = pick[np.argsort(np.argmax(G[T][:, pick], axis=0), kind="stable")]  # order by peak token
@@ -86,6 +134,6 @@ for l, blk in enumerate(gpt.transformer.h):
     print(l, "closed %.2f" % closed, "ctx", " ".join("%.2f" % e for e in err_ctx), "| static", " ".join("%.2f" % e for e in err_static))
 
 D = json.load(open(OUT))
-D["mlp"] = {"model": "openai-community/gpt2", "hidden": int(W1.shape[1]), "keep": KEEP, "layers": layers}
+D["mlp"] = {"model": "openai-community/gpt2", "hidden": int(W1.shape[1]), "width": int(W1.shape[0]), "keep": KEEP, "layers": layers, "cal_tokens": len(cal_ids)}
 json.dump(D, open(OUT, "w"), separators=(",", ":"))
 print("bytes", os.path.getsize(OUT))
