@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Every layer is a mixing matrix"
+title: "Every inference trick is a matrix edit"
 date: 2026-12-24
 description: "An interactive tour of LLMs as mixing matrices, and of the three levers that most inference optimizations pull: the sequence, the structure of the matrix, and the bits."
 tags: [llms, inference, state-space-models, quantization]
@@ -8,7 +8,7 @@ image:
   path: /assets/images/every-layer-is-a-mixing-matrix.png
   width: 1200
   height: 630
-  alt: "The title 'Every layer is a mixing matrix' beside the attention matrix of a GPT-2 induction head."
+  alt: "The title 'Every inference trick is a matrix edit' beside the attention matrix of a GPT-2 induction head."
 feed:
   excerpt_only: true  # the figures need JavaScript, which feed readers do not run
 ---
@@ -159,7 +159,7 @@ Lever three, finally, is where channel mixing has had the most work of all. When
 
 ## Where the lens stops
 
-The view is about *what* M is, not *how* it is computed. FlashAttention, paged KV caches, batching and speculative decoding make the same M faster to evaluate or schedule. They are just as important, but they live on a different axis.
+The title overstates things a little, on purpose. The view is about *what* M is, not *how* it is computed. FlashAttention, paged KV caches, batching and speculative decoding make the same M faster to evaluate or schedule without editing it at all. They are just as important, but they live on a different axis.
 
 Finally, the bench measures one head in one layer on 61 tokens. Errors in a single head can grow or wash out across 12 layers, and real methods are judged by downstream quality, not by the distance between head outputs. Read the numbers as a microscope, not a benchmark.
 
