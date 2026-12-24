@@ -158,6 +158,8 @@
     var bench = benchFigure(D, heads);
     frontier(D, heads, bench);
     weights(D);
+    shiftAdd(D);
+    experts(D);
   }
 
   // =============================================================== gallery
@@ -718,16 +720,22 @@
     var bars = $('#mx-wbits');
     if (bars) {
       var max = 0.8;
-      W.bits.forEach(function (b) {
-        var row = el('div', 'mx-bar');
-        row.appendChild(el('span', 'mx-bar-l', b.bits === 1.58 ? 'Ternary, 1.58 bits' : b.label));
+      var bar = function (label, err, cls) {
+        var row = el('div', 'mx-bar' + (cls ? ' ' + cls : ''));
+        row.appendChild(el('span', 'mx-bar-l', label));
         var track = el('span', 'mx-bar-t'), fill = el('span', 'mx-bar-f');
-        fill.style.width = Math.min(100, b.err / max * 100) + '%';
+        fill.style.width = Math.min(100, err / max * 100) + '%';
         track.appendChild(fill);
         row.appendChild(track);
-        row.appendChild(el('span', 'mx-bar-v', pct(b.err)));
+        row.appendChild(el('span', 'mx-bar-v', pct(err)));
         bars.appendChild(row);
-      });
+      };
+      bars.appendChild(el('div', 'mx-bar-h', 'Rounded to a grid (multiplies)'));
+      W.bits.forEach(function (b) { bar(b.bits === 1.58 ? 'Ternary, 1.58 bits' : b.label, b.err); });
+      if (W.shiftadd) {
+        bars.appendChild(el('div', 'mx-bar-h', 'Binary codes × powers of two (shifts and adds)'));
+        W.shiftadd.slice().reverse().forEach(function (b) { bar(b.bits + '-bit shift-add', b.err_shift, 'mx-bar-alt'); });
+      }
     }
     var add = $('#mx-adder');
     if (!add) return;
@@ -784,5 +792,114 @@
       cnt.textContent = 'This output costs ' + Math.max(0, adds) + ' additions and 1 multiplication (the shared scale γ). With 16-bit weights it would cost ' + x.length + ' multiplications and ' + (x.length - 1) + ' additions.';
     }
     paint();
+  }
+  // =========================================================== shift-add
+  function shiftAdd(D) {
+    var box = $('#mx-shiftadd'), S = D.weights.shift_demo;
+    if (!box || !S) return;
+    var n = S.x.length, q = S.b.length;
+    var alpha = S.scales.map(function (ts) { return ts.reduce(function (a, t) { return a + t[0] * Math.pow(2, t[1]); }, 0); });
+    var what = function (ts) {
+      return ts.map(function (t, k) { return (k ? (t[0] > 0 ? ' + ' : ' − ') : (t[0] > 0 ? '' : '−')) + '2^' + t[1]; }).join('');
+    };
+    var shiftTxt = function (ts) {
+      return ts.map(function (t) { return (t[0] > 0 ? '+' : '−') + '(s >> ' + (-t[1]) + ')'; }).join(' ');
+    };
+    var tbl = el('table', 'mx-adder-t mx-sa-t');
+    var hr = el('tr');
+    ['Input x', 'Weight w', 'b₁', 'b₂', 'b₃', 'Code ŵ'].slice(0, 2 + q + 1).forEach(function (h) { hr.appendChild(el('th', null, h)); });
+    var thead = el('thead'); thead.appendChild(hr); tbl.appendChild(thead);
+    var tb = el('tbody');
+    var exact = 0, coded = 0;
+    for (var j = 0; j < n; j++) {
+      var tr = el('tr'), what2 = 0;
+      tr.appendChild(el('td', 'mx-num', S.x[j].toFixed(2)));
+      tr.appendChild(el('td', 'mx-num', S.w[j].toFixed(3)));
+      for (var i = 0; i < q; i++) {
+        var bij = S.b[i][j];
+        tr.appendChild(el('td', 'mx-w ' + (bij > 0 ? 'mx-plus' : 'mx-minus'), bij > 0 ? '+1' : '−1'));
+        what2 += alpha[i] * bij;
+      }
+      tr.appendChild(el('td', 'mx-num', what2.toFixed(3)));
+      exact += S.x[j] * S.w[j]; coded += S.x[j] * what2;
+      tb.appendChild(tr);
+    }
+    tbl.appendChild(tb);
+    var sc = el('div', 'mx-scroll'); sc.appendChild(tbl); box.appendChild(sc);
+
+    var steps = el('ol', 'mx-steps');
+    var total = 0;
+    for (var i2 = 0; i2 < q; i2++) {
+      var key = S.b[i2].map(function (b) { return b > 0 ? '1' : '0'; }).join('');
+      var part = 0;
+      for (var j2 = 0; j2 < n; j2++) part += S.b[i2][j2] * S.x[j2];
+      total += alpha[i2] * part;
+      steps.appendChild(el('li', null,
+        'Plane ' + (i2 + 1) + ': key ' + key + ' (' + parseInt(key, 2) + ') looks up s = ' + part.toFixed(3) +
+        '; scale ' + what(S.scales[i2]) + ' is ' + shiftTxt(S.scales[i2]) + ' = ' + (alpha[i2] * part).toFixed(4)));
+    }
+    box.appendChild(steps);
+    var shifts = S.scales.reduce(function (a, t) { return a + t.length; }, 0);
+    var adds = shifts - 1;
+    box.appendChild(el('p', 'mx-expr', 'Sum = ' + total.toFixed(4) + ', exactly x · ŵ (' + coded.toFixed(4) + ').'));
+    box.appendChild(el('p', 'mx-count', 'With the original weights, x · w = ' + exact.toFixed(4) + '. These eight terms nearly cancel, so small errors in each weight look large here; over the whole matrix the 3-bit error is the ' + pct(D.weights.shiftadd.filter(function (r) { return r.bits === q; })[0].err_shift) + ' shown in the bars above.'));
+    box.appendChild(el('p', 'mx-count', q + ' lookups, ' + shifts + ' shifts and ' + adds + ' additions, with no multiplications. The table of all 256 signed sums of these 8 inputs is built once and shared by every output column and bit plane.'));
+  }
+
+  // ============================================================= experts
+  function experts(D) {
+    var box = $('#mx-experts'), E = D.moe;
+    if (!box || !E) return;
+    var P = E.probs.map(function (p) { return C.unpack(p); });   // each L x E
+    var L = E.tokens.length, nE = E.experts;
+    var wrap = el('div', 'mx-moe');
+    var canv = [];
+    P.forEach(function (R, k) {
+      var f = el('div', 'mx-moe-row');
+      f.appendChild(el('span', 'mx-moe-l', 'Layer ' + E.layers[k]));
+      var cv = el('canvas', 'mx-moe-c');
+      cv.setAttribute('role', 'img');
+      cv.setAttribute('aria-label', 'Router choices in layer ' + E.layers[k] + ': one of ' + nE + ' experts per token.');
+      f.appendChild(cv);
+      var load = new Array(nE).fill(0);
+      R.forEach(function (r) { var b = 0; for (var e = 1; e < nE; e++) if (r[e] > r[b]) b = e; load[b]++; });
+      var lc = el('span', 'mx-moe-load', 'busiest expert: ' + Math.max.apply(null, load) + ' of ' + L + ' tokens; idle experts: ' + load.filter(function (x) { return !x; }).length);
+      f.appendChild(lc);
+      wrap.appendChild(f);
+      canv.push({ cv: cv, R: R });
+      cv.addEventListener('pointermove', function (e) {
+        var b = cv.getBoundingClientRect();
+        var t = Math.floor((e.clientX - b.left) / b.width * L), ex = Math.floor((e.clientY - b.top) / b.height * nE);
+        if (t < 0 || t >= L || ex < 0 || ex >= nE) return hideTip();
+        var r = R[t], best = 0;
+        for (var z = 1; z < nE; z++) if (r[z] > r[best]) best = z;
+        showTip(e, [pct(r[ex], 0) + ' router weight' + (ex === best ? ', chosen' : ''),
+          quote(E.tokens[t]) + ' → expert ' + (ex + 1) + ' in layer ' + E.layers[k] + (ex === best ? '' : '; it went to expert ' + (best + 1))]);
+        hover = t; draw();
+      });
+      cv.addEventListener('pointerleave', function () { hideTip(); hover = null; draw(); });
+    });
+    box.insertBefore(wrap, box.firstChild);
+    var hover = null;
+    function draw() {
+      var w = wrap.clientWidth - 80;
+      canv.forEach(function (c) {
+        var cw = Math.max(240, w), cell = cw / L, h = Math.max(48, Math.min(96, cell * nE * 1.4));
+        var g = sizeCanvas(c.cv, cw, h), ch = h / nE;
+        g.fillStyle = '#000'; g.fillRect(0, 0, cw, h);
+        c.R.forEach(function (r, t) {
+          var best = 0;
+          for (var e = 1; e < nE; e++) if (r[e] > r[best]) best = e;
+          for (var e2 = 0; e2 < nE; e2++) {
+            g.fillStyle = e2 === best ? heat(r[e2], 1) : heat(r[e2] * 0.25, 1);
+            if (e2 !== best && r[e2] < 0.02) g.fillStyle = '#0d0f09';
+            g.fillRect(t * cell + 0.5, e2 * ch + 0.5, Math.max(1, cell - 1), ch - 1);
+          }
+        });
+        if (hover != null) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(hover * cell + 0.5, 0.5, cell - 1, h - 1); }
+      });
+    }
+    var ro = new ResizeObserver(draw);
+    ro.observe(wrap);
   }
 })();

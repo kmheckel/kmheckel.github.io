@@ -1,6 +1,7 @@
 """Extract the real mixing matrices used by the "matrix mixers" post.
 
-Runs GPT-2 small and Mamba-2 (130M) on one short passage and writes
+Runs GPT-2 small, Mamba-2 (130M) and Switch Transformer (base, 8 experts) on one
+short passage and writes
 assets/mixers/data.json. Requires: torch, transformers, numpy.
 
     python _tools/extract_mixers.py
@@ -109,6 +110,84 @@ ternary_demo = {
 }
 print("weight-bit errors", [(w["label"], round(w["err"], 3)) for w in weight_bits], "zeros", zeros)
 
+# ------------------------------------------------ shift-and-add reparameterization
+# A simplified version of ShiftAddLLM: each output column w (768 inputs) becomes
+# sum_i alpha_i * b_i with b_i in {-1,+1} (binary-coding quantization) and every
+# alpha_i a power of two, so x . w needs only lookups, additions and shifts.
+# Weight objective only: no activation-aware updates and no mixed bit widths.
+def pot(a):
+    return np.sign(a) * 2.0 ** np.round(np.log2(np.abs(a) + 1e-30))
+
+def pot_terms(a, K):
+    """Additive power-of-two code: a ~ sum of K signed powers of two (K shifts)."""
+    terms, r = [], np.asarray(a, dtype=np.float64).copy()
+    for _ in range(K):
+        t = pot(r); terms.append(t); r = r - t
+    return terms
+
+def bcq_column(w, q, K, iters=20):
+    r, A, B = w.copy(), [], []
+    for _ in range(q):                       # greedy start
+        a = np.abs(r).mean(); b = np.where(r >= 0, 1.0, -1.0)
+        A.append(a); B.append(b); r = r - a * b
+    A, B = np.array(A), np.array(B)          # (q,), (q, n)
+    combos = np.array(np.meshgrid(*[[-1.0, 1.0]] * q, indexing="ij")).reshape(q, -1)  # (q, 2^q)
+    for _ in range(iters):
+        A = np.linalg.lstsq(B.T, w, rcond=None)[0]
+        if K:
+            A = sum(pot_terms(A, K))
+        vals = A @ combos                    # every value the code can express
+        best = np.abs(w[:, None] - vals[None, :]).argmin(1)
+        B = combos[:, best]
+    return A, B
+
+def bcq(W, q, K):
+    out, codes = np.zeros_like(W), []
+    for c in range(W.shape[1]):
+        A, B = bcq_column(W[:, c].astype(np.float64), q, K)
+        out[:, c] = A @ B
+        codes.append((A, B))
+    return out, codes
+
+shiftadd = []
+for q in (2, 3, 4):
+    Wb, _ = bcq(Wv, q, 0)
+    Ws, codes = bcq(Wv, q, 2)                # each scale = two powers of two: two shifts
+    shiftadd.append({"bits": q, "err_bcq": rel(X @ Wb + bv, Y), "err_shift": rel(X @ Ws + bv, Y)})
+    if q == 3:
+        col = int(cols[0])
+        A, B = codes[col]
+        shift_demo = {
+            "col": col, "rows": rows.tolist(), "token": tokens[7],
+            "x": [round(float(v), 3) for v in X[7, rows]],
+            "w": [round(float(v), 4) for v in Wv[rows, col]],
+            "scales": [[[int(np.sign(t)), int(round(np.log2(abs(t))))] for t in pot_terms(a, 2) if t != 0]
+                       for a in A],
+            "b": B[:, rows].astype(int).tolist(),
+        }
+print("shift-add", [(s["bits"], round(s["err_bcq"], 3), round(s["err_shift"], 3)) for s in shiftadd])
+
+# ------------------------------------------------- mixture of experts routing
+from transformers import SwitchTransformersEncoderModel
+stok = AutoTokenizer.from_pretrained("google/switch-base-8")
+sw = SwitchTransformersEncoderModel.from_pretrained("google/switch-base-8").eval()
+sids = stok(PASSAGE)["input_ids"]
+with torch.no_grad():
+    so = sw(torch.tensor([sids]), output_router_logits=True)
+router = [torch.softmax(r[0].float(), -1).numpy() for r in so.router_logits]  # each (L, E)
+blk = sw.encoder.block[1].layer[-1].mlp
+per_expert = sum(p.numel() for p in blk.experts.expert_0.parameters()) if hasattr(blk.experts, "expert_0") else None
+if per_expert is None:
+    per_expert = sum(p.numel() for p in blk.experts.parameters()) // sw.config.num_experts
+moe = {
+    "model": "Switch Transformer base, 8 experts",
+    "tokens": [t.replace("▁", " ") for t in stok.convert_ids_to_tokens(sids)],
+    "layers": [2 * k + 1 for k in range(len(router))],
+    "probs": [pack(r) for r in router],
+    "experts": sw.config.num_experts, "top_k": 1, "params_per_expert": int(per_expert),
+}
+print("moe", len(sids), "tokens", len(router), "sparse layers, params/expert", per_expert)
+
 # ------------------------------------------------------------- Mamba-2 130M
 mtok = AutoTokenizer.from_pretrained("AntonV/mamba2-130m-hf")
 mam = AutoModelForCausalLM.from_pretrained("AntonV/mamba2-130m-hf").eval()
@@ -180,7 +259,8 @@ data = {
     "gpt2": {"model": "GPT-2 small (124M)", "tokens": tokens, "surprisal_bits": surprisal,
              "head_dim": 64, "heads": heads},
     "weights": {"layer": 5, "head": 1, "rows": L, "bits": weight_bits, "ternary_zero_frac": zeros,
-                "demo": ternary_demo},
+                "demo": ternary_demo, "shiftadd": shiftadd, "shift_demo": shift_demo},
+    "moe": moe,
     "mamba2": {"model": "Mamba-2 (130M)", "tokens": mtokens, "heads": mamba},
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
