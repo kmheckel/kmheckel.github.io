@@ -13,7 +13,7 @@ Strip away the details and a language model layer does two jobs. It mixes inform
 
 <div class="mx mx-eqn">Y = M · X<small>X holds L tokens × d channels · M is an L × L mixing matrix · Y holds L × d outputs</small></div>
 
-and the way you build M *is* the architecture. Attention builds M from queries and keys with a softmax. A state space model builds it from a recurrence. A convolution builds it from a kernel. Hwang, Lahoti, Dao and Gu call this the *matrix mixer* view [[1]](#ref-1), and it is also a tidy way to sort the zoo of inference tricks. Almost every one of them pulls one of three levers:
+and the way you build M *is* the architecture. Attention builds M from queries and keys with a softmax. A state space model builds it from a recurrence. A convolution builds it from a kernel. This is the *matrix mixer* framework. Hwang, Lahoti, Dao and Gu set it out in the Hydra paper [[1]](#ref-1), and Albert Gu's group explains it beautifully on the Goomba Lab blog, in ["Hydra Part I – Matrix Mixer Framework"](https://goombalab.github.io/blog/2024/hydra-part1-matrix-mixer/) [[29]](#ref-29) and in Tri Dao and Albert Gu's four-part series on state space duality [[30]](#ref-30). Those posts inspired this one. They use the lens to design new sequence models. Here I borrow it for a different job: sorting the zoo of inference tricks. Almost every one of them pulls one of three levers:
 
 <div class="mx mx-levers">
   <div class="mx-lever"><b><span class="mx-dot" style="background:#338ced"></span>Change the sequence</b><span>Fewer tokens means fewer rows and columns in M. Compress the prompt, merge tokens, or evict keys from the cache.</span></div>
@@ -44,6 +44,8 @@ Each architecture is a recipe for M. The recipe fixes two costs: the work needed
 - **Long convolutions** such as S4 [[13]](#ref-13) and Hyena [[14]](#ref-14) give a Toeplitz M, whose weights depend only on distance. Training can use the FFT.
 - **Hydra** [[1]](#ref-1) makes M *quasiseparable*, that is, semiseparable both above and below the diagonal, for bidirectional encoders. **FNet** [[15]](#ref-15) skips learning altogether and uses a fixed Fourier matrix.
 
+The Goomba Lab post adds a property that matters as much as the structure class: whether M is *sequence aligned*. In a sequence-aligned matrix, the parameters of every top-left (i+1) × (i+1) block are functions only of the first i+1 tokens. That buys two things: M can be generated from the data, and it extends to inputs of any length. Attention is the textbook example. In the post's experiments, adding this property to a structure class, whether Toeplitz, low rank or quasiseparable, always helped markedly.
+
 This is where the speed comes from. A dense causal M needs memory that grows with every token generated. A semiseparable M of rank N needs only a fixed N × d state, which is why state space models and linear attention generate text with constant memory.
 
 ## Lever one: change the sequence
@@ -68,7 +70,7 @@ The four heads disagree sharply about which structure suits them:
 - The **previous-token head** needs decay. With plain low rank at r = 4 the error is 49%. Add a decay γ<sup>i−j</sup>, as RetNet and Mamba-2 do, and it falls to 5% at the same size.
 - The **induction head** fits nothing cheap. Its best rank-16 fit, with or without decay, still misses by about 30%. It is also more than 100% off as a Toeplitz matrix, because what it reads depends on content, not distance.
 
-That disagreement explains a pattern in recent architectures. Hybrids such as Jamba [[16]](#ref-16) keep a few attention layers among many Mamba layers. Distilling a trained transformer into a state space model, as in MOHAWK [[17]](#ref-17), begins by matching the mixing matrices themselves.
+That disagreement explains a pattern in recent architectures. Hybrids such as Jamba [[16]](#ref-16) keep a few attention layers among many Mamba layers. Distilling a trained transformer into a state space model, as in MOHAWK [[17]](#ref-17), begins by matching the mixing matrices themselves. Goomba Lab's posts ["Cross-Architecture Distillation Part I – The MOHAWK Framework"](https://goombalab.github.io/blog/2024/distillation-part1-mohawk/) [[31]](#ref-31) and ["On the Tradeoffs of SSMs and Transformers"](https://goombalab.github.io/blog/2025/tradeoffs/) [[32]](#ref-32) are good further reading here. The second argues that a fixed-size state is a compressed summary of the past, and so lacks the fine-grained recall that a head like this one depends on.
 
 ## Lever three: cut the bits
 
@@ -170,6 +172,10 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 <li id="ref-26">W. Fedus, B. Zoph, N. Shazeer. <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>. JMLR 2022.</li>
 <li id="ref-27">A. Q. Jiang et al. <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a>. 2024.</li>
 <li id="ref-28">E. Frantar, D. Alistarh. <a href="https://arxiv.org/abs/2310.16795">QMoE: Practical Sub-1-Bit Compression of Trillion-Parameter Models</a>. MLSys 2024.</li>
+<li id="ref-29">Goomba Lab blog (A. Gu's group). <a href="https://goombalab.github.io/blog/2024/hydra-part1-matrix-mixer/">Hydra Part I – Matrix Mixer Framework</a> and <a href="https://goombalab.github.io/blog/2024/hydra-part2-model/">Hydra Part II – The Model</a>. July 2024. Companion posts to [1].</li>
+<li id="ref-30">T. Dao, A. Gu. State Space Duality (Mamba-2), Goomba Lab blog, May 2024: <a href="https://goombalab.github.io/blog/2024/mamba2-part1-model/">Part I – The Model</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part2-theory/">Part II – The Theory</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part3-algorithm/">Part III – The Algorithm</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part4-systems/">Part IV – The Systems</a>.</li>
+<li id="ref-31">Goomba Lab blog. <a href="https://goombalab.github.io/blog/2024/distillation-part1-mohawk/">Cross-Architecture Distillation Part I – The MOHAWK Framework</a>. August 2024. Companion post to [17].</li>
+<li id="ref-32">A. Gu. <a href="https://goombalab.github.io/blog/2025/tradeoffs/">On the Tradeoffs of SSMs and Transformers</a>. Goomba Lab blog, July 2025.</li>
 </ol>
 
 <script src="{{ '/assets/mixers/mixers-core.js' | relative_url }}"></script>
