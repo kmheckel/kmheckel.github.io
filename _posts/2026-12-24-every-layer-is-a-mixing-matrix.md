@@ -4,6 +4,13 @@ title: "Every layer is a mixing matrix"
 date: 2026-12-24
 description: "An interactive tour of LLMs as mixing matrices, and of the three levers that most inference optimizations pull: the sequence, the structure of the matrix, and the bits."
 tags: [llms, inference, state-space-models, quantization]
+image:
+  path: /assets/images/every-layer-is-a-mixing-matrix.png
+  width: 1200
+  height: 630
+  alt: "The title 'Every layer is a mixing matrix' beside the attention matrix of a GPT-2 induction head."
+feed:
+  excerpt_only: true  # the figures need JavaScript, which feed readers do not run
 ---
 
 <link rel="stylesheet" href="{{ '/assets/mixers/mixers.css' | relative_url }}">

@@ -55,6 +55,16 @@ h1, h2 {
   opacity: 0.7;
 }
 
+/* Tag links keep the colour of the text around them */
+a.tag-link {
+  color: inherit;
+  text-shadow: none;
+}
+
+a.tag-link:hover {
+  color: #b5e853;
+}
+
 /* Subtle horizontal rule */
 hr {
   border-color: #333;

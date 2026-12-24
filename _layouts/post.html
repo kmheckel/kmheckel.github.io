@@ -11,6 +11,6 @@ layout: default
 
 {{ content }}
 
-{% if page.tags %}
-  <small>tags: <em>{{ page.tags | join: "</em> - <em>" }}</em></small>
+{% if page.tags.size > 0 %}
+  <small>tags: {% for tag in page.tags %}<em>{% include tag-link.html tag=tag %}</em>{% unless forloop.last %} - {% endunless %}{% endfor %}</small>
 {% endif %}
