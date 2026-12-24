@@ -1,0 +1,44 @@
+{%- comment -%}
+  Table of contents, built from the h2 headings of the rendered post.
+  Shown when a post has at least four of them; set `toc: false` in the
+  front matter to turn it off.
+{%- endcomment -%}
+{%- assign toc_parts = include.html | split: '<h2 id="' -%}
+{%- if page.toc != false and toc_parts.size > 4 -%}
+<details class="toc">
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <ol>
+      {%- for part in toc_parts offset: 1 %}
+      {%- assign toc_id = part | split: '"' | first %}
+      {%- assign toc_tag = part | split: '</h2>' | first %}
+      {%- assign toc_open = toc_tag | split: '>' | first | append: '>' %}
+      <li><a href="#{{ toc_id }}">{{ toc_tag | remove_first: toc_open | strip_html | strip }}</a></li>
+      {%- endfor %}
+    </ol>
+  </nav>
+</details>
+<script>
+  (function () {
+    var toc = document.querySelector('.toc');
+    // Matches the side-column breakpoint in assets/css/style.scss.
+    var wide = window.matchMedia('(min-width: 1560px)');
+    function sync() { toc.open = wide.matches; }
+    sync();
+    wide.addEventListener('change', sync);
+    // The bar stays on screen, so close the list once it has done its job.
+    toc.addEventListener('click', function (e) {
+      if (!wide.matches && e.target.closest('a')) toc.open = false;
+    });
+    document.addEventListener('click', function (e) {
+      if (!wide.matches && !toc.contains(e.target)) toc.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!wide.matches && toc.open && e.key === 'Escape') {
+        toc.open = false;
+        toc.querySelector('summary').focus();
+      }
+    });
+  })();
+</script>
+{%- endif -%}

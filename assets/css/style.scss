@@ -67,3 +67,93 @@ footer {
   font-size: 0.8em;
   opacity: 0.5;
 }
+
+/* =====================
+   Table of contents (_includes/toc.html)
+   ===================== */
+
+/* A bar that stays at the top of the screen and opens into the list */
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 0 24px;
+  background: #0b0b0b;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.toc summary {
+  padding: 11px 14px;
+  color: #b5e853;
+  cursor: pointer;
+}
+
+.toc nav {
+  max-height: calc(100vh - 80px);
+  margin: 0;
+  padding: 0 14px 8px;
+  overflow-y: auto;
+  font-size: inherit;
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc nav a {
+  display: block;
+  margin: 0;
+  padding: 9px 0;
+  opacity: 1;
+}
+
+.toc nav a:hover {
+  text-decoration: underline;
+}
+
+/* Keep link targets clear of the bar */
+.toc ~ [id],
+.toc ~ * [id] {
+  scroll-margin-top: 60px;
+}
+
+/* Wide screens have room for the list beside the text. Zero height keeps it
+   from pushing the post down; the 1000px and 60px are the text column and the
+   overhang of the widest figure. */
+@media (min-width: 1560px) {
+  .toc {
+    top: 24px;
+    width: calc((100vw - 1000px) / 2 - 60px - 48px);
+    height: 0;
+    margin: 0 0 0 calc(100% + 60px + 24px);
+    background: none;
+    border: 0;
+  }
+
+  .toc summary {
+    padding: 0 0 8px;
+    list-style: none;
+    pointer-events: none;
+  }
+
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc nav {
+    padding: 0;
+  }
+
+  .toc nav a {
+    padding: 5px 0;
+  }
+
+  .toc ~ [id],
+  .toc ~ * [id] {
+    scroll-margin-top: 24px;
+  }
+}
