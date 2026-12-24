@@ -222,3 +222,16 @@
   margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; overflow-x: auto;
 }
 .mx-eqn small { display: block; font-size: 13px; color: var(--mx-dim); margin-top: 6px; }
+
+/* ---------------------------------------------- shift-add and experts */
+.mx-bar-h { font-size: 13px; color: var(--mx-dim); margin: 12px 0 4px; }
+.mx-bar-h:first-child { margin-top: 0; }
+.mx-bar-alt .mx-bar-f { background: #5fd3b8; }
+.mx-sa-t td.mx-w { min-width: 2.6em; }
+.mx-steps { font-size: 13px; color: var(--mx-ink); margin: 12px 0 0; padding-left: 2.2em; }
+.mx-steps li { list-style: decimal !important; margin: 4px 0; overflow-wrap: anywhere; }
+.mx-moe { display: flex; flex-direction: column; gap: 10px; }
+.mx-moe-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+.mx-moe-l { font-size: 13px; color: var(--mx-ink); }
+.mx-moe-c { display: block; cursor: crosshair; image-rendering: pixelated; }
+.mx-moe-load { grid-column: 2; font-size: 13px; color: var(--mx-dim); }

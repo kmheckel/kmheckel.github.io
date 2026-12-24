@@ -13,7 +13,7 @@ Strip away the details and a language model layer does two jobs. It mixes inform
 
 <div class="mx mx-eqn">Y = M · X<small>X holds L tokens × d channels · M is an L × L mixing matrix · Y holds L × d outputs</small></div>
 
-and the way you build M *is* the architecture. Attention builds M from queries and keys with a softmax. A state space model builds it from a recurrence. A convolution builds it from a kernel. Hwang, Lahoti, Dao and Gu call this the *matrix mixer* view [[1]](#ref-1), and it is also a tidy way to sort the zoo of inference tricks. Almost every one of them pulls one of three levers:
+and the way you build M *is* the architecture. Attention builds M from queries and keys with a softmax. A state space model builds it from a recurrence. A convolution builds it from a kernel. This is the *matrix mixer* framework. Hwang, Lahoti, Dao and Gu set it out in the Hydra paper [[1]](#ref-1), and Albert Gu's group explains it beautifully on the Goomba Lab blog, in ["Hydra Part I – Matrix Mixer Framework"](https://goombalab.github.io/blog/2024/hydra-part1-matrix-mixer/) [[29]](#ref-29) and in Tri Dao and Albert Gu's four-part series on state space duality [[30]](#ref-30). Those posts inspired this one. They use the lens to design new sequence models. Here I borrow it for a different job: sorting the zoo of inference tricks. Almost every one of them pulls one of three levers:
 
 <div class="mx mx-levers">
   <div class="mx-lever"><b><span class="mx-dot" style="background:#338ced"></span>Change the sequence</b><span>Fewer tokens means fewer rows and columns in M. Compress the prompt, merge tokens, or evict keys from the cache.</span></div>
@@ -40,9 +40,11 @@ Each architecture is a recipe for M. The recipe fixes two costs: the work needed
 - **Softmax attention.** M = softmax(QKᵀ/√d) with a causal mask. It is dense and depends on the data. Producing the next row needs every past key and value: the KV cache, which grows with the context.
 - **Sliding-window attention**, as in Longformer [[8]](#ref-8) and Mistral 7B [[9]](#ref-9), zeroes everything outside a band. The cache now holds only w tokens.
 - **Linear attention** [[10]](#ref-10) drops the softmax, so M = φ(Q)φ(K)ᵀ under a causal mask. Its rank is at most the feature size, which means it can be built up one token at a time in a fixed-size state. That is the sense in which "transformers are RNNs".
-- **RetNet** [[11]](#ref-11) multiplies by a decay γ<sup>i−j</sup>. **Mamba-2** [[12]](#ref-12) makes the decay depend on the data: M<sub>ij</sub> = C<sub>i</sub>·B<sub>j</sub> · a<sub>i</sub>⋯a<sub>j+1</sub>. Dao and Gu show that this class, the *semiseparable* matrices, is exactly what linear recurrences produce. They call the correspondence structured state space duality.
+- **RetNet** [[11]](#ref-11) multiplies by a decay γ<sup>i−j</sup>. **Mamba** [[23]](#ref-23) made a state space model *selective*, so that its recurrence depends on the input. **Mamba-2** [[12]](#ref-12) recasts this with a decay that depends on the data: M<sub>ij</sub> = C<sub>i</sub>·B<sub>j</sub> · a<sub>i</sub>⋯a<sub>j+1</sub>. Dao and Gu show that this class, the *semiseparable* matrices, is exactly what linear recurrences produce. They call the correspondence structured state space duality.
 - **Long convolutions** such as S4 [[13]](#ref-13) and Hyena [[14]](#ref-14) give a Toeplitz M, whose weights depend only on distance. Training can use the FFT.
 - **Hydra** [[1]](#ref-1) makes M *quasiseparable*, that is, semiseparable both above and below the diagonal, for bidirectional encoders. **FNet** [[15]](#ref-15) skips learning altogether and uses a fixed Fourier matrix.
+
+The Goomba Lab post adds a property that matters as much as the structure class: whether M is *sequence aligned*. In a sequence-aligned matrix, the parameters of every top-left (i+1) × (i+1) block are functions only of the first i+1 tokens. That buys two things: M can be generated from the data, and it extends to inputs of any length. Attention is the textbook example. In the post's experiments, adding this property to a structure class, whether Toeplitz, low rank or quasiseparable, always helped markedly.
 
 This is where the speed comes from. A dense causal M needs memory that grows with every token generated. A semiseparable M of rank N needs only a fixed N × d state, which is why state space models and linear attention generate text with constant memory.
 
@@ -68,7 +70,7 @@ The four heads disagree sharply about which structure suits them:
 - The **previous-token head** needs decay. With plain low rank at r = 4 the error is 49%. Add a decay γ<sup>i−j</sup>, as RetNet and Mamba-2 do, and it falls to 5% at the same size.
 - The **induction head** fits nothing cheap. Its best rank-16 fit, with or without decay, still misses by about 30%. It is also more than 100% off as a Toeplitz matrix, because what it reads depends on content, not distance.
 
-That disagreement explains a pattern in recent architectures. Hybrids such as Jamba [[16]](#ref-16) keep a few attention layers among many Mamba layers. Distilling a trained transformer into a state space model, as in MOHAWK [[17]](#ref-17), begins by matching the mixing matrices themselves.
+That disagreement explains a pattern in recent architectures. Hybrids such as Jamba [[16]](#ref-16) keep a few attention layers among many Mamba layers. Distilling a trained transformer into a state space model, as in MOHAWK [[17]](#ref-17), begins by matching the mixing matrices themselves. Goomba Lab's posts ["Cross-Architecture Distillation Part I – The MOHAWK Framework"](https://goombalab.github.io/blog/2024/distillation-part1-mohawk/) [[31]](#ref-31) and ["On the Tradeoffs of SSMs and Transformers"](https://goombalab.github.io/blog/2025/tradeoffs/) [[32]](#ref-32) are good further reading here. The second argues that a fixed-size state is a compressed summary of the past, and so lacks the fine-grained recall that a head like this one depends on.
 
 ## Lever three: cut the bits
 
@@ -86,6 +88,16 @@ The payoff is in the right panel. With weights in {−1, 0, +1} there is nothing
 
 The bench's *1.58 (ternary)* setting applies the same idea to keys and values. The next token then needs 122 multiplications instead of 7,808, at the price of an output that is badly wrong unless the model was trained for it.
 
+### Shifts and adds, without retraining
+
+Ternary weights need a model trained for them. ShiftAddLLM [[24]](#ref-24) gets rid of multiplications in a model that is already trained. It rewrites each weight matrix as a sum of a few binary matrices, W ≈ α<sub>1</sub>b<sub>1</sub> + α<sub>2</sub>b<sub>2</sub> + α<sub>3</sub>b<sub>3</sub>, where every b<sub>i</sub> is ±1 and every scale α is a power of two, or a sum of a few, so applying it takes only bit shifts. Products with the binary matrices are not computed at all. For each group of 8 inputs, all 256 signed sums are precomputed once. Each row of a binary matrix then turns into an 8-bit key that looks up its partial sum. Multiplication becomes shifts, lookups and additions.
+
+The authors fit the codes against the layer's real activations, not just the weights, and give more bits to the layers that need them. They report clear gains over other post-training methods at 3 and 2 bits on OPT and LLaMA models, with large savings in memory and energy. The panel below follows the same recipe on the real slice of GPT-2 shown earlier, with every number computed in your browser.
+
+{% include mixers/shiftadd.html %}
+
+The bars at the top of the weights figure compare the two ideas on the whole matrix. With each scale written as two powers of two, a 3-bit shift-add code distorts the values by 20%. That matches the best binary code with full-precision scales at the same width, and beats 3-bit rounding at 30%. This is a simplified version, with no activation-aware fitting and no per-layer bit budgets, so the real method should do better than these numbers.
+
 ## All three levers on one chart
 
 Each panel sweeps one lever on the head currently chosen in the bench. The horizontal axis is how much cache or state is kept, from 0.5% to all of it. The vertical axis is how far the output moves. Lower and further left is better. The white ring is whatever the bench is set to now, so you can see how a combination compares with any single lever. Click any point to load that setting into the bench.
@@ -94,17 +106,29 @@ Each panel sweeps one lever on the head currently chosen in the bench. The horiz
 
 Switch heads and watch the panels redraw. No single lever wins everywhere. Sinks plus a window rescue the sink head and do nothing for the induction head. Low rank is nearly free on the broad head and useless on the induction head. Fewer bits cost every head something, but they never fail as badly as a structure that does not fit. That is why deployed systems stack the levers rather than choose one. KIVI keeps a window of recent tokens at full precision while squeezing the rest to 2 bits. Jamba picks a different structure for different layers. The MatMul-free model is built from structure and ternary numbers together.
 
+## Experts: the same lens on the channel mixer
+
+So far M has mixed tokens. The other half of every layer mixes channels, Y = X·W, and here the matrix is learned once and shared by every token. Mixture-of-experts layers [[25]](#ref-25) break that sharing. They hold E weight matrices W<sub>1</sub>…W<sub>E</sub>, and a router sends each token to only k of them:
+
+<div class="mx mx-eqn">Y = Σ<sub>e</sub> diag(R<sub>:,e</sub>) · X · W<sub>e</sub><small>R is an L × E routing matrix, zero except for each token's top k experts</small></div>
+
+In matrix-mixer terms, R plays for channels the role M plays for tokens. It is a matrix built from the data, and it is forced to be very sparse. It is lever two, structure, applied to the channel mixer, and the same trade appears. Switch Transformer [[26]](#ref-26) sends each token to one expert. Mixtral [[27]](#ref-27) sends it to two of eight. Here is the real R of Switch Transformer on our passage:
+
+{% include mixers/experts.html %}
+
+Each of these experts holds 4.7 million weights, and each token touches one of the eight in a layer. The *compute* is that of a dense layer an eighth the size. The *memory* is not: all eight experts must be stored, because the next token may need any of them. The router is also far from even-handed. In layer 3 the busiest expert takes 19 of the 70 tokens, while another takes 2. The deepest layers route with near certainty, giving their chosen expert 97% of the router's weight on average, against 61% in the first expert layer. The router also reads context. In layer 5, most repeated words return to the same expert, but in the second copy of the sentence "layer", "language", "model" and "matrix" all move from expert 4 to expert 3.
+
+Because experts save compute but not memory, MoE inference leans hard on lever three. QMoE [[28]](#ref-28) compresses the 1.6-trillion-parameter Switch Transformer to under 1 bit per parameter, about 0.8 bits, with only minor loss of accuracy. A sparse structure on one side and very few bits on the other: the same pairing as the MatMul-free model, applied to experts.
+
 ## Where the lens stops
 
 The view is about *what* M is, not *how* it is computed. FlashAttention, paged KV caches, batching and speculative decoding make the same M faster to evaluate or schedule. They are just as important, but they live on a different axis.
-
-The channel mixer gets the same treatment, too. A mixture-of-experts layer is a block-sparse, data-chosen weight matrix, which is lever two applied to channels. Weight quantization is lever three.
 
 Finally, the bench measures one head in one layer on 61 tokens. Errors in a single head can grow or wash out across 12 layers, and real methods are judged by downstream quality, not by the distance between head outputs. Read the numbers as a microscope, not a benchmark.
 
 ## How the numbers were made
 
-The data comes from the Hugging Face checkpoints of GPT-2 small and Mamba-2 (130M), run on CPU by [`_tools/extract_mixers.py`](https://github.com/kmheckel/kmheckel.github.io/blob/main/_tools/extract_mixers.py). The script checks its own work:
+The data comes from the Hugging Face checkpoints of GPT-2 small, Mamba-2 (130M) and Switch Transformer (base, 8 experts), run on CPU by [`_tools/extract_mixers.py`](https://github.com/kmheckel/kmheckel.github.io/blob/main/_tools/extract_mixers.py). The script checks its own work:
 
 - The softmax recomputed from the stored queries and keys matches GPT-2's own attention to within 1 × 10<sup>−6</sup>.
 - Each Mamba-2 matrix, multiplied by its inputs, reproduces the layer's scan output to within 1 × 10<sup>−6</sup>.
@@ -115,6 +139,7 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 - H2O keeps half its budget for recent tokens.
 - Quantization uses KIVI's grouping without its full-precision window.
 - The structured options are best fits, not trained models.
+- The shift-add codes are fitted to the weights alone, by alternating least squares with every scale rounded to two powers of two.
 
 ## References
 
@@ -141,6 +166,16 @@ Everything else, from eviction and merging to the least-squares fits and quantiz
 <li id="ref-20">J. Lin et al. <a href="https://arxiv.org/abs/2306.00978">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a>. MLSys 2024.</li>
 <li id="ref-21">S. Ma et al. <a href="https://arxiv.org/abs/2402.17764">The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits</a>. 2024.</li>
 <li id="ref-22">R.-J. Zhu et al. <a href="https://arxiv.org/abs/2406.02528">Scalable MatMul-free Language Modeling</a>. 2024.</li>
+<li id="ref-23">A. Gu, T. Dao. <a href="https://arxiv.org/abs/2312.00752">Mamba: Linear-Time Sequence Modeling with Selective State Spaces</a>. 2023.</li>
+<li id="ref-24">H. You, Y. Guo, Y. Fu, W. Zhou, H. Shi, X. Zhang, S. Kundu, A. Yazdanbakhsh, Y. C. Lin. <a href="https://arxiv.org/abs/2406.05981">ShiftAddLLM: Accelerating Pretrained LLMs via Post-Training Multiplication-Less Reparameterization</a>. NeurIPS 2024.</li>
+<li id="ref-25">N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, J. Dean. <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>. ICLR 2017.</li>
+<li id="ref-26">W. Fedus, B. Zoph, N. Shazeer. <a href="https://arxiv.org/abs/2101.03961">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>. JMLR 2022.</li>
+<li id="ref-27">A. Q. Jiang et al. <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a>. 2024.</li>
+<li id="ref-28">E. Frantar, D. Alistarh. <a href="https://arxiv.org/abs/2310.16795">QMoE: Practical Sub-1-Bit Compression of Trillion-Parameter Models</a>. MLSys 2024.</li>
+<li id="ref-29">Goomba Lab blog (A. Gu's group). <a href="https://goombalab.github.io/blog/2024/hydra-part1-matrix-mixer/">Hydra Part I – Matrix Mixer Framework</a> and <a href="https://goombalab.github.io/blog/2024/hydra-part2-model/">Hydra Part II – The Model</a>. July 2024. Companion posts to [1].</li>
+<li id="ref-30">T. Dao, A. Gu. State Space Duality (Mamba-2), Goomba Lab blog, May 2024: <a href="https://goombalab.github.io/blog/2024/mamba2-part1-model/">Part I – The Model</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part2-theory/">Part II – The Theory</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part3-algorithm/">Part III – The Algorithm</a>, <a href="https://goombalab.github.io/blog/2024/mamba2-part4-systems/">Part IV – The Systems</a>.</li>
+<li id="ref-31">Goomba Lab blog. <a href="https://goombalab.github.io/blog/2024/distillation-part1-mohawk/">Cross-Architecture Distillation Part I – The MOHAWK Framework</a>. August 2024. Companion post to [17].</li>
+<li id="ref-32">A. Gu. <a href="https://goombalab.github.io/blog/2025/tradeoffs/">On the Tradeoffs of SSMs and Transformers</a>. Goomba Lab blog, July 2025.</li>
 </ol>
 
 <script src="{{ '/assets/mixers/mixers-core.js' | relative_url }}"></script>
