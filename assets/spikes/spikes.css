@@ -1,0 +1,25 @@
+/* The spiking neuron figure. Builds on assets/mixers/mixers.css. */
+.sp-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 26px; margin-top: 16px; }
+@media (max-width: 860px) { .sp-grid { grid-template-columns: minmax(0, 1fr); } }
+.sp-h {
+  font-size: 14px !important; color: var(--mx-ink) !important; text-shadow: none !important;
+  margin: 0 0 6px !important;
+}
+#sp-trace + .sp-h { margin-top: 14px !important; }
+.sp-buttons { margin-top: 10px; }
+.sp-controls {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 20px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed #333;
+}
+.sp-controls > :first-child { grid-column: 1 / -1; }
+.sp-controls .mx-segs { margin-top: 6px; }
+@media (max-width: 760px) { .sp-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sp-controls input:disabled { opacity: 0.35; }
+.sp-fig svg { display: block; width: 100%; height: auto; }
+.sp-fig svg text { fill: var(--mx-dim); font-size: 12px; font-family: inherit; }
+.sp-fig svg text.sp-ink { fill: var(--mx-ink); }
+.sp-table { font-variant-numeric: tabular-nums; }
+
+/* Long code lines and the results table scroll on their own on a phone. */
+#main_content pre { overflow-x: auto; }
+@media (max-width: 760px) { .sp-table { display: block; overflow-x: auto; } }
