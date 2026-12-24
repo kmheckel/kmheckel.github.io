@@ -1,0 +1,147 @@
+---
+layout: post
+title: "Every layer is a mixing matrix"
+date: 2026-12-24
+description: "An interactive tour of LLMs as mixing matrices, and of the three levers that most inference optimizations pull: the sequence, the structure of the matrix, and the bits."
+tags: [llms, inference, state-space-models, quantization]
+---
+
+<link rel="stylesheet" href="{{ '/assets/mixers/mixers.css' | relative_url }}">
+<div class="mx" data-src="{{ '/assets/mixers/data.json' | relative_url }}" hidden></div>
+
+Strip away the details and a language model layer does two jobs. It mixes information **across tokens**, and it mixes information **across channels**. Both jobs are matrix multiplications. Write the token-mixing step as
+
+<div class="mx mx-eqn">Y = M · X<small>X holds L tokens × d channels · M is an L × L mixing matrix · Y holds L × d outputs</small></div>
+
+and the way you build M *is* the architecture. Attention builds M from queries and keys with a softmax. A state space model builds it from a recurrence. A convolution builds it from a kernel. Hwang, Lahoti, Dao and Gu call this the *matrix mixer* view [[1]](#ref-1), and it is also a tidy way to sort the zoo of inference tricks. Almost every one of them pulls one of three levers:
+
+<div class="mx mx-levers">
+  <div class="mx-lever"><b><span class="mx-dot" style="background:#338ced"></span>Change the sequence</b><span>Fewer tokens means fewer rows and columns in M. Compress the prompt, merge tokens, or evict keys from the cache.</span></div>
+  <div class="mx-lever"><b><span class="mx-dot" style="background:#e76624"></span>Structure the matrix</b><span>Force M to be banded, low rank, semiseparable or Toeplitz, so it is cheap to apply and needs only a small state.</span></div>
+  <div class="mx-lever"><b><span class="mx-dot" style="background:#00a888"></span>Cut the bits</b><span>Store keys, values and weights in fewer bits. At the limit, ternary weights turn multiplication into addition.</span></div>
+</div>
+
+The bench below lets you pull all three levers on real data. It holds the queries, keys and values of four attention heads from GPT-2 small [[2]](#ref-2), captured as the model read one short passage. Each setting rebuilds M and multiplies it by the values V. It then measures how far the output drifts from the exact head, how much cache or state is left, and how many multiplications the next token would need.
+
+{% include mixers/bench.html %}
+
+Three experiments worth trying:
+
+- **Choose the attention-sink head, then *Sliding window 8*.** The error is more than 400%. This head puts 87% of its weight on the first token, and the window throws that token away. Now try *StreamingLLM 4 + 8*: keeping four "sink" tokens brings the error down to about 53%, with a fifth of the cache. This is the observation behind StreamingLLM [[6]](#ref-6).
+- **Choose the induction head.** In the second copy of the sentence, the row for "matrix" puts 90% of its weight on the "." that followed the *first* "matrix", 27 tokens back. This is the copying circuit described by Olsson and colleagues [[3]](#ref-3). No window shorter than that distance can help. *H2O 20%* fails too, with 90% error. Heavy-hitter eviction keeps the keys that have received the most attention *so far* [[7]](#ref-7). The first sentence gets little attention until the repeat arrives, and by then it has been evicted.
+- **Choose the previous-token head, then *Toeplitz*.** A head that always looks exactly one step back depends only on distance, so a convolution captures it to within about 3%.
+
+## One equation, many architectures
+
+Each architecture is a recipe for M. The recipe fixes two costs: the work needed to apply M, and what you must keep in memory to produce the next row while generating text. The gallery below shows eight recipes applied to the same passage.
+
+{% include mixers/gallery.html %}
+
+- **Softmax attention.** M = softmax(QKᵀ/√d) with a causal mask. It is dense and depends on the data. Producing the next row needs every past key and value: the KV cache, which grows with the context.
+- **Sliding-window attention**, as in Longformer [[8]](#ref-8) and Mistral 7B [[9]](#ref-9), zeroes everything outside a band. The cache now holds only w tokens.
+- **Linear attention** [[10]](#ref-10) drops the softmax, so M = φ(Q)φ(K)ᵀ under a causal mask. Its rank is at most the feature size, which means it can be built up one token at a time in a fixed-size state. That is the sense in which "transformers are RNNs".
+- **RetNet** [[11]](#ref-11) multiplies by a decay γ<sup>i−j</sup>. **Mamba-2** [[12]](#ref-12) makes the decay depend on the data: M<sub>ij</sub> = C<sub>i</sub>·B<sub>j</sub> · a<sub>i</sub>⋯a<sub>j+1</sub>. Dao and Gu show that this class, the *semiseparable* matrices, is exactly what linear recurrences produce. They call the correspondence structured state space duality.
+- **Long convolutions** such as S4 [[13]](#ref-13) and Hyena [[14]](#ref-14) give a Toeplitz M, whose weights depend only on distance. Training can use the FFT.
+- **Hydra** [[1]](#ref-1) makes M *quasiseparable*, that is, semiseparable both above and below the diagonal, for bidirectional encoders. **FNet** [[15]](#ref-15) skips learning altogether and uses a fixed Fourier matrix.
+
+This is where the speed comes from. A dense causal M needs memory that grows with every token generated. A semiseparable M of rank N needs only a fixed N × d state, which is why state space models and linear attention generate text with constant memory.
+
+## Lever one: change the sequence
+
+The bluntest way to make M cheaper is to make it smaller.
+
+**Prompt compression** removes tokens before the model ever sees them. LLMLingua [[4]](#ref-4) uses a small language model to drop the tokens it finds most predictable. The bench does the same with GPT-2's own surprisal, removing whole rows and columns of M. One caveat: a real compressor reruns the whole model on the shorter prompt, while the bench reuses this head's keys and values.
+
+The induction head shows why compression can be safe. Its error at 50% compression is under 1%. The repeated sentence is exactly the text GPT-2 finds predictable, so the compressor drops it, and the rows that needed the copying circuit are no longer there. The previous-token head shows the opposite: at the same setting its error is 59%, because once tokens go missing, "the previous token" is often a different word.
+
+**Token merging** averages similar tokens instead of dropping them. ToMe [[5]](#ref-5) does this in vision transformers and adds log(size) to each merged token's score, so that it keeps the pull of both originals. The bench applies the same rule to neighbouring keys in the cache.
+
+**KV eviction** keeps every query but throws away keys. StreamingLLM keeps a few sink tokens and a recent window. H2O keeps the "heavy hitters" with the most attention so far, plus a recent window. In matrix terms, evicting a key zeroes a column of M. That blurs the line with the next lever: eviction is *structure* chosen by the data.
+
+## Lever two: structure the matrix
+
+The *Low rank*, *Decay + low rank* and *Toeplitz* options do not run a new model. They find the matrix of that class that best matches the head's real M, by least squares. That makes them an optimistic bound: what a mixer of that class could do if it were trained to imitate this one head.
+
+The four heads disagree sharply about which structure suits them:
+
+- The **broad context head** spreads its weight smoothly, and a causal rank-2 matrix matches it to within 2% while keeping under 2% of the cache.
+- The **previous-token head** needs decay. With plain low rank at r = 4 the error is 49%. Add a decay γ<sup>i−j</sup>, as RetNet and Mamba-2 do, and it falls to 5% at the same size.
+- The **induction head** fits nothing cheap. Its best rank-16 fit, with or without decay, still misses by about 30%. It is also more than 100% off as a Toeplitz matrix, because what it reads depends on content, not distance.
+
+That disagreement explains a pattern in recent architectures. Hybrids such as Jamba [[16]](#ref-16) keep a few attention layers among many Mamba layers. Distilling a trained transformer into a state space model, as in MOHAWK [[17]](#ref-17), begins by matching the mixing matrices themselves.
+
+## Lever three: cut the bits
+
+Keys and values are numbers, and numbers can be stored in fewer bits. KIVI [[18]](#ref-18) finds that keys should be quantized per channel and values per token, and reaches 2 bits per number. The bench uses KIVI's grouping, but not the recent window it keeps in full precision. Across the four heads, 8-bit keys and values change the output by under 1%. At 4 bits the change is 5–12%, and at 2 bits it is 26–66%.
+
+The sink shows up here too. Keep the first token at 16 bits and the 4-bit error on the induction head drops from 12% to 8%. Its outlier key no longer sets the scale for the tokens grouped with it.
+
+Weights are the other big store of numbers. GPTQ [[19]](#ref-19) and AWQ [[20]](#ref-20) quantize trained weights to about 4 bits. BitNet b1.58 [[21]](#ref-21) goes further and trains with ternary weights from the start: every weight is −1, 0 or +1, times one shared scale. The left panel below shows why training that way matters. Rounding GPT-2's trained weights to ternary after the fact distorts the values by 50%.
+
+{% include mixers/weights.html %}
+
+The payoff is in the right panel. With weights in {−1, 0, +1} there is nothing left to multiply: each output is a sum and difference of inputs, scaled once at the end. Here 32% of the weights round to zero and cost nothing at all.
+
+*Scalable MatMul-free Language Modeling* [[22]](#ref-22) takes this to the end of the road. Its dense layers are ternary, which is lever three. Its token mixer is a gated recurrence that works one channel at a time. In matrix-mixer terms, that is one semiseparable M per channel, which is lever two. With both levers pulled, no matrix multiplications are left in the model.
+
+The bench's *1.58 (ternary)* setting applies the same idea to keys and values. The next token then needs 122 multiplications instead of 7,808, at the price of an output that is badly wrong unless the model was trained for it.
+
+## All three levers on one chart
+
+Each panel sweeps one lever on the head currently chosen in the bench. The horizontal axis is how much cache or state is kept, from 0.5% to all of it. The vertical axis is how far the output moves. Lower and further left is better. The white ring is whatever the bench is set to now, so you can see how a combination compares with any single lever. Click any point to load that setting into the bench.
+
+{% include mixers/frontier.html %}
+
+Switch heads and watch the panels redraw. No single lever wins everywhere. Sinks plus a window rescue the sink head and do nothing for the induction head. Low rank is nearly free on the broad head and useless on the induction head. Fewer bits cost every head something, but they never fail as badly as a structure that does not fit. That is why deployed systems stack the levers rather than choose one. KIVI keeps a window of recent tokens at full precision while squeezing the rest to 2 bits. Jamba picks a different structure for different layers. The MatMul-free model is built from structure and ternary numbers together.
+
+## Where the lens stops
+
+The view is about *what* M is, not *how* it is computed. FlashAttention, paged KV caches, batching and speculative decoding make the same M faster to evaluate or schedule. They are just as important, but they live on a different axis.
+
+The channel mixer gets the same treatment, too. A mixture-of-experts layer is a block-sparse, data-chosen weight matrix, which is lever two applied to channels. Weight quantization is lever three.
+
+Finally, the bench measures one head in one layer on 61 tokens. Errors in a single head can grow or wash out across 12 layers, and real methods are judged by downstream quality, not by the distance between head outputs. Read the numbers as a microscope, not a benchmark.
+
+## How the numbers were made
+
+The data comes from the Hugging Face checkpoints of GPT-2 small and Mamba-2 (130M), run on CPU by [`_tools/extract_mixers.py`](https://github.com/kmheckel/kmheckel.github.io/blob/main/_tools/extract_mixers.py). The script checks its own work:
+
+- The softmax recomputed from the stored queries and keys matches GPT-2's own attention to within 1 × 10<sup>−6</sup>.
+- Each Mamba-2 matrix, multiplied by its inputs, reproduces the layer's scan output to within 1 × 10<sup>−6</sup>.
+
+Everything else, from eviction and merging to the least-squares fits and quantization, runs in your browser in [`mixers-core.js`](https://github.com/kmheckel/kmheckel.github.io/blob/main/assets/mixers/mixers-core.js). The simplifications are worth stating plainly:
+
+- Merging only joins neighbouring keys.
+- H2O keeps half its budget for recent tokens.
+- Quantization uses KIVI's grouping without its full-precision window.
+- The structured options are best fits, not trained models.
+
+## References
+
+<ol class="mx-refs">
+<li id="ref-1">S. Hwang, A. Lahoti, T. Dao, A. Gu. <a href="https://arxiv.org/abs/2407.09941">Hydra: Bidirectional State Space Models Through Generalized Matrix Mixers</a>. NeurIPS 2024.</li>
+<li id="ref-2">A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, I. Sutskever. Language Models are Unsupervised Multitask Learners. OpenAI, 2019.</li>
+<li id="ref-3">C. Olsson et al. <a href="https://arxiv.org/abs/2209.11895">In-context Learning and Induction Heads</a>. 2022.</li>
+<li id="ref-4">H. Jiang, Q. Wu, C.-Y. Lin, Y. Yang, L. Qiu. <a href="https://arxiv.org/abs/2310.05736">LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models</a>. EMNLP 2023.</li>
+<li id="ref-5">D. Bolya, C.-Y. Fu, X. Dai, P. Zhang, C. Feichtenhofer, J. Hoffman. <a href="https://arxiv.org/abs/2210.09461">Token Merging: Your ViT But Faster</a>. ICLR 2023.</li>
+<li id="ref-6">G. Xiao, Y. Tian, B. Chen, S. Han, M. Lewis. <a href="https://arxiv.org/abs/2309.17453">Efficient Streaming Language Models with Attention Sinks</a>. ICLR 2024.</li>
+<li id="ref-7">Z. Zhang et al. <a href="https://arxiv.org/abs/2306.14048">H<sub>2</sub>O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models</a>. NeurIPS 2023.</li>
+<li id="ref-8">I. Beltagy, M. E. Peters, A. Cohan. <a href="https://arxiv.org/abs/2004.05150">Longformer: The Long-Document Transformer</a>. 2020.</li>
+<li id="ref-9">A. Q. Jiang et al. <a href="https://arxiv.org/abs/2310.06825">Mistral 7B</a>. 2023.</li>
+<li id="ref-10">A. Katharopoulos, A. Vyas, N. Pappas, F. Fleuret. <a href="https://arxiv.org/abs/2006.16236">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</a>. ICML 2020.</li>
+<li id="ref-11">Y. Sun et al. <a href="https://arxiv.org/abs/2307.08621">Retentive Network: A Successor to Transformer for Large Language Models</a>. 2023.</li>
+<li id="ref-12">T. Dao, A. Gu. <a href="https://arxiv.org/abs/2405.21060">Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality</a>. ICML 2024.</li>
+<li id="ref-13">A. Gu, K. Goel, C. Ré. <a href="https://arxiv.org/abs/2111.00396">Efficiently Modeling Long Sequences with Structured State Spaces</a>. ICLR 2022.</li>
+<li id="ref-14">M. Poli et al. <a href="https://arxiv.org/abs/2302.10866">Hyena Hierarchy: Towards Larger Convolutional Language Models</a>. ICML 2023.</li>
+<li id="ref-15">J. Lee-Thorp, J. Ainslie, I. Eckstein, S. Ontañón. <a href="https://arxiv.org/abs/2105.03824">FNet: Mixing Tokens with Fourier Transforms</a>. NAACL 2022.</li>
+<li id="ref-16">O. Lieber et al. <a href="https://arxiv.org/abs/2403.19887">Jamba: A Hybrid Transformer-Mamba Language Model</a>. 2024.</li>
+<li id="ref-17">A. Bick, K. Y. Li, E. P. Xing, J. Z. Kolter, A. Gu. <a href="https://arxiv.org/abs/2408.10189">Transformers to SSMs: Distilling Quadratic Knowledge to Subquadratic Models</a>. NeurIPS 2024.</li>
+<li id="ref-18">Z. Liu et al. <a href="https://arxiv.org/abs/2402.02750">KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache</a>. ICML 2024.</li>
+<li id="ref-19">E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh. <a href="https://arxiv.org/abs/2210.17323">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a>. ICLR 2023.</li>
+<li id="ref-20">J. Lin et al. <a href="https://arxiv.org/abs/2306.00978">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration</a>. MLSys 2024.</li>
+<li id="ref-21">S. Ma et al. <a href="https://arxiv.org/abs/2402.17764">The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits</a>. 2024.</li>
+<li id="ref-22">R.-J. Zhu et al. <a href="https://arxiv.org/abs/2406.02528">Scalable MatMul-free Language Modeling</a>. 2024.</li>
+</ol>
+
+<script src="{{ '/assets/mixers/mixers-core.js' | relative_url }}"></script>
+<script src="{{ '/assets/mixers/mixers.js' | relative_url }}"></script>
