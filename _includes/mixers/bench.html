@@ -1,0 +1,55 @@
+<figure class="mx mx-fig mx-wide" id="mx-bench" aria-label="The mixing-matrix bench">
+  <div class="mx-row"><span class="mx-rlabel">Head</span><div class="mx-heads mx-row"></div></div>
+  <div class="mx-row"><span class="mx-rlabel">Try</span><div class="mx-presets mx-row"></div></div>
+  <p class="mx-loading">Loading GPT-2's queries, keys and values…</p>
+  <div class="mx-bench-grid">
+    <div>
+      <div class="mx-tokens" id="mx-tokens"></div>
+      <p id="mx-row-cap"></p>
+      <div class="mx-eq">
+        <div class="mx-col"><canvas id="mx-M" tabindex="0" role="img" aria-label="Mixing matrix M. Rows are outputs, columns are the tokens they read from. Arrow keys move the selection."></canvas><span>M: who reads whom</span></div>
+        <span class="mx-op" aria-hidden="true">×</span>
+        <div class="mx-col"><canvas id="mx-V" role="img" aria-label="Values V, first 16 of 64 channels"></canvas><span>V</span></div>
+        <span class="mx-op" aria-hidden="true">=</span>
+        <div class="mx-col"><canvas id="mx-Y" role="img" aria-label="Output Y, first 16 of 64 channels"></canvas><span>Y</span></div>
+        <div class="mx-col"><canvas id="mx-E" role="img" aria-label="Error of each output row"></canvas><span>error</span></div>
+      </div>
+      <p class="mx-summary" aria-live="polite"></p>
+    </div>
+    <div class="mx-controls">
+      <div class="mx-group">
+        <h4><span class="mx-dot" style="background:#338ced"></span>Change the sequence</h4>
+        <div class="mx-segs" id="mx-seq-mode" role="group" aria-label="Sequence lever"></div>
+        <div class="mx-param" id="mx-seq-row" hidden>
+          <label for="mx-seq-param"><span id="mx-seq-label">Amount</span><output id="mx-seq-out"></output></label>
+          <input type="range" id="mx-seq-param">
+        </div>
+        <div class="mx-param" id="mx-seq-row2" hidden>
+          <label for="mx-seq-param2"><span>Sink tokens kept</span><output id="mx-seq-out2"></output></label>
+          <input type="range" id="mx-seq-param2">
+        </div>
+      </div>
+      <div class="mx-group">
+        <h4><span class="mx-dot" style="background:#e76624"></span>Structure the matrix</h4>
+        <div class="mx-segs" id="mx-str-mode" role="group" aria-label="Structure lever"></div>
+        <div class="mx-param" id="mx-str-row" hidden>
+          <label for="mx-str-param"><span id="mx-str-label">Rank</span><output id="mx-str-out"></output></label>
+          <input type="range" id="mx-str-param">
+        </div>
+      </div>
+      <div class="mx-group">
+        <h4><span class="mx-dot" style="background:#00a888"></span>Cut the bits</h4>
+        <span class="mx-rlabel">Bits per key and value</span>
+        <div class="mx-segs" id="mx-bits" role="group" aria-label="Bits per key and value"></div>
+        <label class="mx-check"><input type="checkbox" id="mx-keep-sink"> Keep the first token at 16 bits</label>
+      </div>
+    </div>
+  </div>
+  <div class="mx-metrics">
+    <div class="mx-metric"><span class="mx-mname">Output error</span><b data-m="err">–</b><span data-m="err-note"></span></div>
+    <div class="mx-metric"><span class="mx-mname">Cache or state kept</span><b data-m="mem">–</b><span data-m="mem-note"></span></div>
+    <div class="mx-metric"><span class="mx-mname">Multiplications for the next token</span><b data-m="mult">–</b><span data-m="mult-note"></span></div>
+  </div>
+  <p class="mx-sr" id="mx-live" aria-live="polite"></p>
+  <figcaption>Real queries, keys and values from GPT-2 small reading the 61-token passage above the matrix. M is drawn with brightness ∝ √weight: green is positive, blue negative, black is zero, hatching is a token that was removed. Error compares each output row with the exact head; cost counts one head at this length.</figcaption>
+</figure>
