@@ -1,0 +1,29 @@
+<figure class="sb sb-fig sb-wide" id="sb-brain" aria-label="The whole fly brain, one dot per neuron" data-base="{{ '/assets/sleeping-brain/' | relative_url }}">
+  <div class="sb-load" id="sb-load">
+    <button type="button" class="sb-btn sb-main" id="sb-loadbtn">Load the whole brain (5.1 MB)</button>
+    <span id="sb-loadsay" role="status">Now playing: the first second after sugar, from a 0.2 MB extract.</span>
+    <progress id="sb-prog" max="100" value="0" hidden aria-label="Download progress"></progress>
+  </div>
+  <div class="sb-stage">
+    <div class="sb-map"><canvas id="sb-cv" role="img" aria-label="139,255 neurons in blocks by type. Most stay dark."></canvas><p class="sb-say" id="sb-who">Tap a dot to see which neuron it is.</p></div>
+    <div class="sb-side">
+      <dl class="sb-nums">
+        <div class="sb-k-awake"><dt>awake right now</dt><dd id="sb-awake">0</dd><dd class="sb-sub" id="sb-pct">of 139,255</dd></div>
+        <div class="sb-k-fired"><dt>have fired</dt><dd id="sb-fired">0</dd></div>
+        <div class="sb-k-heard"><dt>have heard anything</dt><dd id="sb-heard">0</dd></div>
+      </dl>
+      <canvas id="sb-spark" role="img" aria-label="Number of awake neurons over time"></canvas>
+      <p class="sb-say" id="sb-work"></p>
+    </div>
+  </div>
+  <div class="sb-ctl">
+    <div class="sb-row"><button type="button" class="sb-btn" id="sb-play" aria-pressed="false">Pause</button><button type="button" class="sb-btn" id="sb-again">Start over</button><button type="button" class="sb-btn sb-live" id="sb-seed">New seed</button><span class="sb-rlabel" id="sb-clock"></span></div>
+    <div class="sb-row" role="group" aria-labelledby="sb-l1" id="sb-speed"><span class="sb-rlabel" id="sb-l1">Speed</span></div>
+    <div class="sb-row" role="group" aria-labelledby="sb-l2" id="sb-stim"><span class="sb-rlabel" id="sb-l2">Input</span></div>
+    <div class="sb-row" role="group" aria-labelledby="sb-l3" id="sb-noise"><span class="sb-rlabel" id="sb-l3">Background spikes</span></div>
+    <div class="sb-row" role="group" aria-labelledby="sb-l4" id="sb-wire"><span class="sb-rlabel" id="sb-l4">Wiring</span></div>
+    <div class="sb-row" role="group" aria-labelledby="sb-l5" id="sb-engine"><span class="sb-rlabel" id="sb-l5">Step</span></div>
+  </div>
+  <figcaption>Every neuron is one dot, and each block is one class. Small orange squares are awake. White dots are firing. Bright green has fired before, dull green has only received spikes, and dark has heard nothing. The bottom strip is drawn at a larger scale. Wiring: FlyWire <a href="#ref-1">[1]</a><a href="#ref-2">[2]</a>, CC BY 4.0, connections of five or more synapses.</figcaption>
+</figure>
+<noscript><p>The figures in this post need JavaScript.</p></noscript>
