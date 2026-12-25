@@ -115,6 +115,7 @@ The same goes for anything trained on a rollout. A score at the end of a traject
 - **The side matters.** The button removes the left half. With the right half removed, *grow* gets back only to between 0.09 and 0.20 after 50 steps. *persist* stays at 0.42 or more, and *heal* reaches 0.11 to 0.14.
 - **"Attractor" is loose here.** With random updates nothing sits exactly still, and some runs drift. Kvalsund and Stovold studied gecko models trained with the pool and with damage, using updates without randomness. They found cycles and near-cycles rather than fixed points, and large knocks could push a model into a second stable mode [[4]](#ref-4). The half starfish looks like a relative of that.
 - **Stability can be improved in other ways.** Stovold reports that giving each organism an identity channel makes growing patterns more stable [[5]](#ref-5). I did not try it.
+- **Others have compared these recipes at a larger scale.** Zuo, Shi and Liu trained 30 models that all passed the same reconstruction test. At 4,096 steps, eight of their ten *grow* models had drifted off target, while every *persist* and *regenerate* model kept it, and damage recovery separated *persist* from *regenerate* [[7]](#ref-7). My smaller runs agree that damage separates the two, and that *grow* does not hold its target, but two of my three *persist* runs had drifted by step 5,000. Their main question, whether random updates matter in training or only when running, is one I did not test.
 - **Hidden numbers can be steered as well as scrambled.** Randazzo and colleagues nudged every cell's state on purpose, and could reshape a trained lizard. It recovered when they stopped [[6]](#ref-6).
 
 ## How the numbers were made
@@ -134,6 +135,7 @@ Everything was trained on two busy CPU cores with [`_tools/neural_ca_train.py`](
 <li id="ref-4">M.-K. Kvalsund, J. Stovold. <a href="https://arxiv.org/abs/2604.12720">Stability and Geometry of Attractors in Neural Cellular Automata</a>. 2026.</li>
 <li id="ref-5">J. Stovold. <a href="https://arxiv.org/abs/2508.06389">Identity Increases Stability in Neural Cellular Automata</a>. ALIFE 2025.</li>
 <li id="ref-6">E. Randazzo, A. Mordvintsev, E. Niklasson, M. Levin. <a href="https://distill.pub/selforg/2021/adversarial/">Adversarial Reprogramming of Neural Cellular Automata</a>. Distill, 2021.</li>
+<li id="ref-7">F. Zuo, J. Shi, Y. Liu. <a href="https://arxiv.org/abs/2609.36797">Where Does Randomness Matter in Neural Cellular Automata?</a> arXiv:2609.36797, 2026.</li>
 </ol>
 
 <script src="{{ '/assets/neural-ca/neural-ca-core.js' | relative_url }}"></script>
