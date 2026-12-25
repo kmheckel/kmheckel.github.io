@@ -1,0 +1,19 @@
+<figure class="gf gf-fig gf-wide" id="gf-sizefig" aria-label="Behaviour against genome size">
+  <div class="gf-row">
+    <span class="gf-rlabel">Test</span>
+    <button type="button" class="gf-chip" data-cond="as is" aria-pressed="true">As is</button>
+    <button type="button" class="gf-chip" data-cond="weight x0.95" aria-pressed="false">Weights −5%</button>
+    <button type="button" class="gf-chip" data-cond="weight x1.05" aria-pressed="false">Weights +5%</button>
+    <button type="button" class="gf-chip" data-cond="varied neurons" aria-pressed="false">Uneven neurons</button>
+  </div>
+  <div class="gf-row">
+    <span class="gf-rlabel">Sugar on</span>
+    <button type="button" class="gf-chip" data-cside="right" aria-pressed="true">Right side</button>
+    <button type="button" class="gf-chip" data-cside="left" aria-pressed="false">Left side</button>
+  </div>
+  <div class="gf-key"><span><i class="gf-mark gf-m1"></i>rule table, grown</span><span><i class="gf-mark gf-m2"></i>strongest real connections</span></div>
+  <div id="gf-curve" class="gf-curve"></div>
+  <p class="gf-note" id="gf-point" aria-live="polite">Tap a point.</p>
+  <div class="gf-row"><button type="button" class="gf-chip" id="gf-use" hidden>Grow one</button></div>
+  <figcaption>Computed once by the script. Each point is five runs (five grown flies, or five draws of taste noise for the real connections); the marker is the median and the bar spans all five. Tap a point for the numbers.</figcaption>
+</figure>
