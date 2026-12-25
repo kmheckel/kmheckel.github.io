@@ -10,7 +10,8 @@
 --cache DIR    where to put the real wirings, which _tools/grow-fly.js compares against
 Both datasets are CC BY 4.0. Needs numpy, pandas, pyarrow.
 
-It writes assets/grow-fly/female.bin and male.bin (what the figures download).
+It writes assets/grow-fly/female.bin and male.bin (what the figures download). The gene genome,
+assets/grow-fly/genes.bin, comes from _tools/grow-fly-genes.py.
 
 A neuron's "type" is its annotated cell type (male: the matched FlyWire type). A neuron with
 none goes in a catch-all type named by super class and sign. A rule is
@@ -122,6 +123,7 @@ def varint(v):
     return bytes(out)
 
 CUTS = [5000, 10000, 15000, 25000, 40000, 100000]
+SWEEP = [5000, 10000, 15000, 25000, 30000, 40000, 50000, 70000, 100000, 180000]  # for grow-fly-dev.js
 
 def pack(G, cuts, extra):
     body = bytearray()
@@ -171,9 +173,14 @@ def main():
         # every rule, for the size curve (not shipped to the browser)
         full = pack(G, CUTS + [len(G['key'])] if len(G['key']) > CUTS[-1] else CUTS, extra)
         open(f'{args.cache}/{name}.full.bin', 'wb').write(full)
+        if name == 'female':
+            open(f'{args.cache}/female.sweep.bin', 'wb').write(pack(G, SWEEP, extra))
+            sensory = np.zeros(X['n'], np.uint8); sensory[G['slot']] = X['sc'] == 'sensory'
+            sensory.tofile(f'{args.cache}/female.sensory')
+        more = dict(bytes180=len(pack(G, CUTS + [180000], extra))) if name == 'female' else {}
         stats = dict(neurons=X['n'], edges=len(X['pre']), synapses=int(X['syn'].sum()), types=G['T'],
                      untyped=int((X['typ'] == '').sum()), rules=len(G['key']),
-                     types_le2=float((G['cnt'].sum(1) <= 2).mean()), bytes=len(blob), fullbytes=len(full))
+                     types_le2=float((G['cnt'].sum(1) <= 2).mean()), bytes=len(blob), fullbytes=len(full), **more)
         json.dump(stats, open(f'{args.cache}/{name}.stats.json', 'w'))
         print(name, stats)
 

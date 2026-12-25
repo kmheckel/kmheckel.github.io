@@ -42,10 +42,12 @@
 .gf-mark { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
 .gf-m1 { background: #b5e853; border-radius: 50%; }
 .gf-m2 { background: #6fb4ff; }
+.gf-m3 { border: 2px solid #b5e853; border-radius: 50%; }
 .gf-curve { width: 100%; }
 .gf-curve svg { display: block; }
 .gf-curve .gf-tick { fill: #a3a3a3; font-size: 12px; font-family: inherit; }
 .gf-curve .gf-light { fill: #eaeaea; }
+.gf-curve .gf-halo { paint-order: stroke; stroke: #0b0b0b; stroke-width: 5px; }
 .gf-hit { cursor: pointer; }
 .gf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
 .gf-card { border: 1px solid #333; border-radius: 3px; padding: 10px; }

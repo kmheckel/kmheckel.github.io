@@ -1,4 +1,4 @@
-/* grow-fly: the three figures. The work happens in grow-fly-worker.js. */
+/* grow-fly: the figures. The work happens in grow-fly-worker.js. */
 (function () {
   'use strict';
   var box = document.querySelector('.gf-src');
@@ -47,7 +47,8 @@
 
   // ------------------------------------------------------------ figure 1
   function figGrow(R) {
-    var seed = 1, ready = false, busy = false, again = false, taste = 'sugar', side = 1;
+    var seed = 1, got = {}, loading = false, busy = false, again = false, taste = 'sugar', side = 1, gain = 0;
+    var nodice = $('gf-nodice');
     var slider = $('gf-size'), cv = $('gf-raster'), loadB = $('gf-load'), status = $('gf-status');
     var silence = $('gf-silence'), scramble = $('gf-scramble');
     var shown = { times: R.first.times, labels: R.first.rows.map(function (s) { return s.split(' ')[0].toLowerCase(); }), rate: R.first.rate };
@@ -87,33 +88,36 @@
     }
     function sizeText() {
       var k = SIZES[+slider.value];
-      $('gf-sizeout').textContent = num(k) + ' rules, ' + KB[k] + ' KB';
+      slider.disabled = !!gain;
+      loadB.hidden = !!gain || !!got.female;
+      $('gf-sizeout').textContent = gain ? '100,000 rules predicted from 343 KB of genes' : num(k) + ' rules, ' + KB[k] + ' KB';
     }
     function readouts(m) {
       $('gf-mn9').textContent = m.mn9;
       $('gf-edges').textContent = num(m.edges);
       $('gf-active').textContent = num(m.active);
       $('gf-shared').textContent = m.shared ? Math.round(100 * m.shared.share) + '%' : '–';
-      $('gf-sharedsub').textContent = m.shared ? 'also in fly ' + m.shared.seed + ' (' + num(m.shared.size) + ' rules' + (m.shared.scramble ? ', scrambled' : '') + ')' : 'grow a second fly to compare';
+      $('gf-sharedsub').textContent = m.shared ? 'also in fly ' + m.shared.seed + ' (' + (m.shared.gain ? 'genes' : num(m.shared.size) + ' rules') + (m.shared.scramble ? ', scrambled' : '') + ')' : 'grow a second fly to compare';
     }
     function describe() {
-      var w = ['fly ' + seed, num(SIZES[+slider.value] / 1000) + 'k rules', taste === 'other' ? 'another sense' : (side ? 'right' : 'left') + ' sugar' + (taste === 'bitter' ? ' + bitter' : '')];
+      var w = ['fly ' + seed, gain ? 'genes ×' + gain.toFixed(1) : num(SIZES[+slider.value] / 1000) + 'k rules', taste === 'other' ? 'another sense' : (side ? 'right' : 'left') + ' sugar' + (taste === 'bitter' ? ' + bitter' : '')];
       if (pressed(silence)) w.push('Roundup silenced');
       if (pressed(scramble)) w.push('scrambled');
+      if (pressed(nodice)) w.push('no dice');
       return w.join(' · ');
     }
     function run() {
       $('gf-fly').textContent = seed;
-      if (!ready) return;
+      if (!got[source()]) return;
       if (busy) { again = true; return; }
       busy = true;
       var what = describe();
-      status.textContent = 'Growing fly ' + seed + ' and simulating 1 s…';
-      call({ cmd: 'run', size: SIZES[+slider.value], seed: seed, taste: taste, silence: pressed(silence), scramble: pressed(scramble), side: side, raster: true, compare: true }, function (m) {
+      status.textContent = (gain ? 'Reading the genes, growing fly ' : 'Growing fly ') + seed + ' and simulating 1 s…';
+      call({ cmd: 'run', size: SIZES[+slider.value], seed: seed, taste: taste, silence: pressed(silence), scramble: pressed(scramble), side: side, raster: true, compare: true, gain: gain || undefined, sigma: pressed(nodice) ? 0 : undefined }, function (m) {
         busy = false;
         if (m.error) { status.textContent = 'That run failed (' + m.error + ').'; return; }
         shown = m; draw(); readouts(m);
-        status.textContent = what + ': MN9 ' + m.mn9 + ' spikes. Grown in ' + (m.tGrow / 1000).toFixed(2) + ' s, simulated in ' + ((m.ms - m.tGrow) / 1000).toFixed(2) + ' s.';
+        status.textContent = what + ': MN9 ' + m.mn9 + ' spikes. ' + (m.tExpand ? 'Table predicted from the genes in ' + (m.tExpand / 1000).toFixed(1) + ' s. ' : '') + 'Grown in ' + (m.tGrow / 1000).toFixed(2) + ' s, simulated in ' + ((m.ms - m.tGrow) / 1000).toFixed(2) + ' s.';
         var tb = $('gf-log'), tr = el('tr');
         tr.appendChild(el('td', null, what)); tr.appendChild(el('td', 'gf-num', m.mn9));
         var td = el('td'), bar = el('span', 'gf-bar'); bar.style.width = Math.min(100, m.mn9 / 2.5) + '%'; td.appendChild(bar); tr.appendChild(td);
@@ -122,14 +126,20 @@
         if (again) { again = false; run(); }
       });
     }
+    function source() { return gain ? 'genes' : 'female'; }
     function start() {
-      loadB.disabled = true; status.textContent = 'Downloading the rule table…';
-      load('female').then(function () {
-        ready = true; loadB.hidden = true; run();
-      }).catch(function (e) { loadB.disabled = false; status.textContent = 'Could not load the table (' + e.message + ').'; });
+      var name = source();
+      if (loading) return;
+      loading = true; loadB.disabled = true;
+      status.textContent = gain ? 'Downloading the genes…' : 'Downloading the rule table…';
+      load(name).then(function () {
+        loading = false; got[name] = true;
+        loadB.disabled = false; sizeText();
+        if (source() === name) run(); else start();
+      }).catch(function (e) { loading = false; loadB.disabled = false; status.textContent = 'Could not load the file (' + e.message + ').'; });
     }
-    // any control loads the table first, if need be
-    function act() { sizeText(); $('gf-fly').textContent = seed; if (ready) run(); else if (!loadB.disabled) start(); }
+    // any control loads what it needs first
+    function act() { sizeText(); $('gf-fly').textContent = seed; if (got[source()]) run(); else start(); }
 
     loadB.addEventListener('click', start);
     $('gf-new').addEventListener('click', function () { seed++; act(); });
@@ -153,7 +163,15 @@
         act();
       });
     });
-    [silence, scramble].forEach(function (b) {
+    var genomes = Array.prototype.slice.call(document.querySelectorAll('#gf-grow [data-gain]'));
+    genomes.forEach(function (b) {
+      b.addEventListener('click', function () {
+        gain = +b.getAttribute('data-gain');
+        genomes.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        act();
+      });
+    });
+    [silence, scramble, nodice].forEach(function (b) {
       b.addEventListener('click', function () { b.setAttribute('aria-pressed', !pressed(b)); act(); });
     });
     sizeText(); draw();
@@ -163,7 +181,9 @@
     var lastW = cv.parentNode.clientWidth;
     window.addEventListener('resize', function () { if (cv.parentNode.clientWidth !== lastW) { lastW = cv.parentNode.clientWidth; draw(); } });
 
-    return function (size) { slider.value = SIZES.indexOf(size); act(); $('gf-grow').scrollIntoView({ block: 'start' }); };
+    return function (size) {
+      gain = 0; genomes.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-gain') === '0'); });
+      slider.value = SIZES.indexOf(size); act(); $('gf-grow').scrollIntoView({ block: 'start' }); };
   }
 
   // ------------------------------------------------------------ figure 2
@@ -297,6 +317,64 @@
     $('gf-realfo').textContent = Math.min.apply(null, R.realother) + ' to ' + Math.max.apply(null, R.realother);
     $('gf-realmo').textContent = Math.min.apply(null, R.realmaleother) + ' to ' + Math.max.apply(null, R.realmaleother);
   }
+
+  // ------------------------------------------------------------ figure: kinds of genome
+  function figDev(D) {
+    var host = $('gf-devplot'), metric = 'right';
+    var M = {
+      right: { max: 350, ticks: [0, 100, 200, 300], line: D.real.right / 2, lineName: 'half of real', unit: '',
+        count: function (v) { return 'feeds ' + v.filter(function (x) { return x >= D.real.right / 2; }).length + '/10'; },
+        note: 'MN9 spikes on right-side sugar. A fly "feeds" if it reaches half of the real brain\'s ' + D.real.right + '.' },
+      bitter: { max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], line: 0.25, lineName: '25%', unit: '%',
+        count: function (v) { return 'veto ' + v.filter(function (x) { return x <= 0.25; }).length + '/10'; },
+        note: 'MN9 with sugar + bitter, as a share of the same fly\'s sugar response. The real brain gives 0. A veto holds at 25% or less.' },
+      other: { max: 280, ticks: [0, 50, 100, 150, 200, 250], line: null, unit: '',
+        count: function (v) { return 'max ' + Math.max.apply(null, v); },
+        note: 'MN9 spikes when 64 other sensory cells are stimulated instead, worst of three sets. The real brain gives at most ' + D.real.other + '.' }
+    };
+    function draw() {
+      var m = M[metric], W = Math.max(280, host.clientWidth), L = 10, Rt = 14, rowH = 52, top = 6;
+      var H = top + D.configs.length * rowH + 30;
+      var X = function (v) { return L + Math.min(v, m.max) / m.max * (W - L - Rt); };
+      host.textContent = '';
+      var s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': m.note + ' ' + D.configs.map(function (c) { return c.label + ': ' + m.count(c[metric]); }).join('; ') + '.' }, host);
+      m.ticks.forEach(function (v) {
+        svg('line', { x1: X(v), x2: X(v), y1: top, y2: H - 28, stroke: '#222' }, s);
+        svg('text', { x: X(v), y: H - 12, 'text-anchor': v ? 'middle' : 'start', class: 'gf-tick' }, s, m.unit ? Math.round(v * 100) + '%' : v);
+      });
+      if (m.line != null) svg('line', { x1: X(m.line), x2: X(m.line), y1: top, y2: H - 28, stroke: '#eaeaea', 'stroke-dasharray': '6 4' }, s);
+      D.configs.forEach(function (c, i) {
+        var y = top + i * rowH, mid = y + 35, v = c[metric], genes = c.id.charAt(0) === 'g', nodice = c.id.charAt(0) === 'n';
+        svg('line', { x1: L, x2: W - Rt, y1: mid, y2: mid, stroke: '#333' }, s);
+        svg('text', { x: L, y: y + 13, class: 'gf-tick gf-light gf-halo' }, s, c.label + (W > 520 ? ' · ' : ' ') + Math.round(c.bytes / 1000) + ' KB');
+        svg('text', { x: W - Rt, y: y + 13, 'text-anchor': 'end', class: 'gf-tick gf-halo' }, s, m.count(v));
+        v.forEach(function (x, k) {
+          var cx = X(x), cy = mid + (k % 3 - 1) * 4;
+          if (genes) svg('rect', { x: cx - 3.5, y: cy - 3.5, width: 7, height: 7, fill: '#6fb4ff', opacity: 0.85 }, s);
+          else svg('circle', { cx: cx, cy: cy, r: 3.8, fill: nodice ? 'none' : '#b5e853', stroke: '#b5e853', 'stroke-width': 1.3, opacity: 0.85 }, s);
+        });
+        var a = v.slice().sort(function (p, q) { return p - q; }), med = (a[4] + a[5]) / 2;
+        svg('line', { x1: X(med), x2: X(med), y1: mid - 10, y2: mid + 10, stroke: '#fff', 'stroke-width': 2 }, s);
+      });
+      $('gf-devnote').textContent = m.note + (m.line != null ? ' Dashed line: ' + m.lineName + '.' : '');
+    }
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#gf-devfig [data-metric]'));
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () {
+        metric = b.getAttribute('data-metric');
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        draw();
+      });
+    });
+    draw();
+    var lastW = host.clientWidth;
+    window.addEventListener('resize', function () { if (host.clientWidth !== lastW) { lastW = host.clientWidth; draw(); } });
+  }
+
+  fetch(BASE + 'dev.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(figDev).catch(function (e) { $('gf-devnote').textContent = 'The figure could not load its data (' + e.message + ').'; });
 
   fetch(BASE + 'results.json').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);

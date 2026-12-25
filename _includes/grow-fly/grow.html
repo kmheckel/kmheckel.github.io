@@ -4,6 +4,12 @@
     <button type="button" class="gf-chip gf-go" id="gf-new">Grow a new fly</button>
     <button type="button" class="gf-chip" id="gf-first">Back to fly 1</button>
   </div>
+  <div class="gf-row">
+    <span class="gf-rlabel">Built from</span>
+    <button type="button" class="gf-chip" data-gain="0" aria-pressed="true">Rule list</button>
+    <button type="button" class="gf-chip" data-gain="1.3" aria-pressed="false">Genes ×1.3 (343 KB)</button>
+    <button type="button" class="gf-chip" data-gain="1" aria-pressed="false">Genes ×1.0</button>
+  </div>
   <label class="gf-slider"><span>Genome: <output id="gf-sizeout">100,000 rules, 225 KB</output></span><input type="range" id="gf-size" min="0" max="5" step="1" value="5"></label>
   <div class="gf-row">
     <span class="gf-rlabel">Stimulate</span>
@@ -20,6 +26,7 @@
     <span class="gf-rlabel">Break it</span>
     <button type="button" class="gf-chip" id="gf-silence" aria-pressed="false">Silence Roundup</button>
     <button type="button" class="gf-chip" id="gf-scramble" aria-pressed="false">Scramble the table</button>
+    <button type="button" class="gf-chip" id="gf-nodice" aria-pressed="false">No synapse dice</button>
   </div>
   <p class="gf-note" id="gf-status" aria-live="polite">Loading…</p>
   <div class="gf-metrics">

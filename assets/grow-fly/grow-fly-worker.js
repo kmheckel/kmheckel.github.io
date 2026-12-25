@@ -1,9 +1,9 @@
 /* grow-fly: the background thread. Holds the tables and the brains grown from them. */
 'use strict';
-importScripts('grow-fly-core.js');
-var F = self.GrowFly, tables = {}, last = null;
+importScripts('grow-fly-core.js', 'grow-fly-genes.js');
+var F = self.GrowFly, GE = self.GrowFlyGenes, tables = {}, genome = null, last = null;
 
-function load(url) {
+function load(url, decode) {
   return fetch(url).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.arrayBuffer();
@@ -11,7 +11,7 @@ function load(url) {
     var u = new Uint8Array(raw, 0, 2);
     if (u[0] !== 0x1f || u[1] !== 0x8b) return raw; // the server already unpacked it
     return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  }).then(F.decode);
+  }).then(decode);
 }
 
 // share of a's connections that b has too
@@ -32,11 +32,24 @@ self.onmessage = function (ev) {
   function fail(err) { reply({ error: String(err && err.message || err) }); }
   try {
     if (m.cmd === 'load') {
-      load(m.url).then(function (t) { tables[m.name] = t; reply({ n: t.n }); }).catch(fail);
+      load(m.url, m.name === 'genes' ? GE.decode : F.decode).then(function (t) {
+        if (m.name === 'genes') genome = t; else tables[m.name] = t;
+        reply({ n: t.n });
+      }).catch(fail);
       return;
     }
-    var donor = tables[m.rules || 'female'], body = tables[m.body || 'female'], t0 = Date.now();
-    var g = F.grow(donor, { body: body, rules: m.size, seed: m.seed, scramble: m.scramble });
+    var donor = tables[m.rules || 'female'], body = tables[m.body || 'female'], tExpand = 0;
+    if (m.gain) { // a table predicted from the genes, worked out once per gain
+      var name = 'genes' + m.gain;
+      if (!tables[name]) {
+        var t1 = Date.now();
+        tables[name] = GE.expand(genome, { gain: m.gain, rules: 100000 });
+        tExpand = Date.now() - t1;
+      }
+      donor = body = tables[name];
+    }
+    var t0 = Date.now();
+    var g = F.grow(donor, { body: body, rules: m.size, seed: m.seed, scramble: m.scramble, sigma: m.sigma });
     var tGrow = Date.now() - t0;
     var side = m.side === 0 ? 0 : 1, sugar = F.mappedCells(donor, body, 'sugar', side), mn9 = F.mappedCells(donor, body, 'mn9');
     var other = F.otherSense(body, m.seed, 64);
@@ -68,12 +81,12 @@ self.onmessage = function (ev) {
       out.other = 0; mn9.forEach(function (x) { out.other += d[x]; });
     }
     if (m.compare) {
-      var sig = [m.seed, m.size, m.scramble].join(); // the wiring does not depend on the stimulus
-      if (last && last.sig !== sig) out.shared = { share: shared(g, last.g), seed: last.seed, size: last.size, scramble: last.scramble };
+      var sig = [m.seed, m.size, m.scramble, m.gain, m.sigma].join(); // the wiring does not depend on the stimulus
+      if (last && last.sig !== sig) out.shared = { share: shared(g, last.g), seed: last.seed, size: last.size, scramble: last.scramble, gain: last.gain };
       else if (last && last.shared) out.shared = last.shared;
-      last = { sig: sig, g: g, seed: m.seed, size: m.size, scramble: m.scramble, shared: out.shared };
+      last = { sig: sig, g: g, seed: m.seed, size: m.size, scramble: m.scramble, gain: m.gain, shared: out.shared };
     }
-    out.tGrow = tGrow; out.ms = Date.now() - t0;
+    out.tExpand = tExpand; out.tGrow = tGrow; out.ms = Date.now() - t0;
     reply(out);
   } catch (err) { fail(err); }
 };

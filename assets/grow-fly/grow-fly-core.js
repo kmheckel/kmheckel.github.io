@@ -106,11 +106,13 @@
 
   // ---------------------------------------------------------------- growth
   // donor: whose rules. opt: body (whose neurons; default donor), rules (how many, strongest
-  // first), seed (which individual), scramble, filter(a, b, x) to keep only some rules.
+  // first), seed (which individual), scramble, filter(a, b, x) to keep only some rules, sigma (spread of
+  // synapse counts; 0 gives every connection of a rule the same count).
   // Each (rule, side) has its own random stream, so a bigger table only adds connections.
   function grow(donor, opt) {
     var body = opt.body || donor, K = opt.rules || donor.head.cuts[donor.head.cuts.length - 1];
     var seed = opt.seed || 1, map = typeMap(donor, body), T = donor.T, cnt = body.cnt, start = body.start;
+    var sig = opt.sigma === undefined ? SIGMA : opt.sigma;
     var sb2 = opt.scramble ? scrambledReceivers(donor, K, seed) : null, filter = opt.filter;
     var cap = 1 << 20, pre = new Int32Array(cap), post = new Int32Array(cap), w = new Int16Array(cap), E = 0;
     var done = 0, used = 0;
@@ -139,7 +141,7 @@
             at += p < 1 ? 1 + Math.floor(Math.log(1 - rnd()) / lq) : 1;
             if (at >= size) break;
             var z = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283185307179586 * rnd());
-            var s = Math.max(1, Math.round(wm * Math.exp(SIGMA * z - SIGMA * SIGMA / 2)));
+            var s = Math.max(1, Math.round(wm * Math.exp(sig * z - sig * sig / 2)));
             if (E === cap) more();
             pre[E] = sa + Math.floor(at / nb); post[E] = sb + (at % nb); w[E] = sg * Math.min(s, 32767); E++;
           }
