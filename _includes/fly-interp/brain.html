@@ -1,0 +1,32 @@
+<figure class="fi fi-fig fi-wide" id="fi-brain" aria-label="Experiments on the whole model brain">
+  <div class="fi-row">
+    <button type="button" class="fi-chip fi-go" id="fi-bload">Load the whole brain (6.7 MB download)</button>
+    <button type="button" class="fi-chip fi-go" id="fi-brun" disabled>Run 1 s</button>
+    <button type="button" class="fi-chip" id="fi-bseed">New noise seed (now 1)</button>
+  </div>
+  <p class="fi-note" id="fi-bstatus" aria-live="polite">The table below already holds four runs. Load the brain to add your own.</p>
+  <div class="fi-row">
+    <span class="fi-rlabel">Taste</span>
+    <button type="button" class="fi-chip" data-toggle="bitter" aria-pressed="false">Add bitter</button>
+  </div>
+  <div class="fi-row">
+    <span class="fi-rlabel">Silence</span>
+    <button type="button" class="fi-chip" data-toggle="cb0219" aria-pressed="false">CB0219 pair</button>
+    <button type="button" class="fi-chip" data-toggle="roundup" aria-pressed="false">Roundup pair</button>
+    <button type="button" class="fi-chip" data-toggle="cb0480" aria-pressed="false">CB0480 pair</button>
+    <button type="button" class="fi-chip" data-toggle="rounddown" aria-pressed="false">Rounddown pair</button>
+  </div>
+  <div class="fi-row">
+    <span class="fi-rlabel">Your set</span>
+    <button type="button" class="fi-chip" data-toggle="mine" aria-pressed="false">Delete it, keep the rest</button>
+    <button type="button" class="fi-chip" data-toggle="only" aria-pressed="false">Keep only it</button>
+  </div>
+  <div class="fi-row">
+    <span class="fi-rlabel">Wiring</span>
+    <button type="button" class="fi-chip" data-toggle="shuffle" aria-pressed="false">Shuffle every target</button>
+  </div>
+  <label class="fi-slider"><span>Synaptic weight <output id="fi-bwout">× 1.000</output></span><input type="range" id="fi-bw" min="0.85" max="1.1" step="0.025" value="1"></label>
+  <p class="fi-note" id="fi-runcap">Precomputed runs:</p>
+  <div class="fi-scroll"><table class="fi-table"><thead><tr><th>Experiment</th><th>MN9</th><th><span class="fi-sr">bar</span></th></tr></thead><tbody id="fi-runs"></tbody></table></div>
+  <figcaption>All 139,255 neurons, stepped every 0.1 ms in a background thread. "Your set" is whatever is selected in the first figure. A run takes around a second on a laptop, longer on a phone.</figcaption>
+</figure>
