@@ -80,7 +80,7 @@ A second whole fly nervous system was published recently, from a male, with many
 
 {% include grow-fly/sexes.html %}
 
-The female's rules grow a male brain that feeds. Over twenty flies the median was 158 spikes (range 90 to 224), and all twenty reached half of the real male's response. The other direction is much weaker. His rules on her neurons give 49 to 81 spikes in five flies, and set off about 4,700 neurons where her real brain fires 425. His rules on his own neurons are just as loud, so this is something about the male table and not about the swap. The two connectomes come from different imaging and reconstruction pipelines and the male data holds far more synapses. I did not rescale for that, so I would not read the lopsidedness as biology.
+The female's rules grow a male brain that feeds. Over twenty flies the median was 158 spikes (range 90 to 224), and all twenty reached half of the real male's response. The other direction is much weaker. His rules on her neurons give 49 to 81 spikes in five flies, and set off about 4,700 neurons where her real brain fires 425. His rules on his own neurons are just as loud, so this is something about the male table and not about the swap. The two connectomes come from different imaging and reconstruction pipelines and the male data holds far more synapses: in the central brain, a typical male neuron receives about four times as many as a female one (median 310 against 72). I did not rescale for that, so I would not read the lopsidedness as biology.
 
 ## Where the differences between flies come from
 
