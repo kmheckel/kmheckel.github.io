@@ -105,13 +105,14 @@ Three habits seem worth keeping. Run the search many times and report the spread
 
 - **No real-fly data.** Everything above is about a model. Nothing here shows that a fly would feed with only these cells.
 - **The model is bare.** Point neurons, no gap junctions, no neuromodulators, no background activity, one weight for every synapse.
+- **Another fly leans on Roundup less.** I ran the same model on the male connectome [[11]](#ref-11), stimulating the 45 right-side cells matched to the female's sugar type. MN9 gave 120 spikes (mean of three seeds), and silencing the Roundup pair left 61% of that, against 15% here. So Roundup's place in every circuit is a fact about this brain, not necessarily about flies.
 - **One behaviour.** One stimulus, one rate (150 Hz), one readout. The stimulus is every right-side cell that FlyWire labels sugar or water, which is not the exact set Shiu used.
 - **Signs are guesses in places.** Transmitters are predicted, not measured. 31 of the 64 taste cells have no prediction; I made them excitatory, as most fly sensory neurons are.
 - **The search is greedy.** Twenty distinct answers show the answer is not unique. They say nothing about how many exist, or whether a smaller one does. Better searches exist [[6]](#ref-6).
 
 ## How the numbers were made
 
-The wiring comes from a copy of the FlyWire tables on Zenodo [[4]](#ref-4), shared under CC BY 4.0: 139,255 neurons and 15,091,983 connected pairs. I kept pairs with at least 5 synapses whose sender has a sign, 2,566,980 in all. MN9 is not labelled by name in those tables. I used the two motor neurons of type CB0701, which FlyBase and Virtual Fly Brain list as MN9, citing Shiu's supplement [[10]](#ref-10).
+The wiring comes from a copy of the FlyWire tables on Zenodo [[4]](#ref-4), shared under CC BY 4.0: 139,255 neurons and 15,091,983 connected pairs. I kept pairs with at least 5 synapses whose sender has a sign, 2,566,980 in all. MN9 is not labelled by name in those tables. I used the two motor neurons of type CB0701, which FlyBase and Virtual Fly Brain list as MN9, citing Shiu's supplement [[10]](#ref-10). A second, independently mapped fly confirms it: the male nervous system connectome names its CB0701 pair "MN9", and both leave the brain through the pharyngeal nerve [[11]](#ref-11) [[12]](#ref-12).
 
 The engine is a few dozen lines of JavaScript. I wrote the same model in Brian2, the simulator Shiu used, gave both the same input spikes, and compared one second of the whole brain: every spike matched, in time step and neuron, for sugar (15,640 spikes) and for sugar with bitter (19,300). That checks my engine against the equations as I wrote them in Brian2. It is not a run of Shiu's own code, which I could not open.
 
@@ -130,6 +131,8 @@ The engine is a few dozen lines of JavaScript. I wrote the same model in Brian2,
 <li id="ref-8">Y. Liu. <a href="https://arxiv.org/abs/2611.14508">When Does the Real Wiring Win? Testing connectome structure–function claims against unmeasured physiology</a>. arXiv 2611.14508, 2026.</li>
 <li id="ref-9">P. K. Shiu, G. R. Sterne, S. Engert, B. J. Dickson, K. Scott. <a href="https://doi.org/10.7554/eLife.79887">Taste quality and hunger interactions in a feeding sensorimotor circuit</a>. eLife 11:e79887, 2022.</li>
 <li id="ref-10">FlyBase. <a href="https://flybase.org/reports/FBbt:00111298">Proboscis muscle 9 motor neuron</a> (lists CB0701, from [1]). Virtual Fly Brain, <a href="https://www.virtualflybrain.org/term/cb0553-fbbt_00051935/">CB0553, mapped to Roundup</a>; <a href="https://flybase.org/reports/FBbt:00052226">Rounddown, DNge080</a>. Read December 2026.</li>
+<li id="ref-11">S. Berg, I. R. Beckett, M. Costa, P. Schlegel et al. <a href="https://doi.org/10.1016/j.cell.2026.08.015">Sexual dimorphism in the complete <em>Drosophila</em> male central nervous system connectome</a>. Cell 189, 5504–5526, 2026.</li>
+<li id="ref-12">Janelia FlyEM and collaborators. <a href="https://male-cns.janelia.org/download/">Male CNS connectome v1.0, download page</a>. CC BY 4.0.</li>
 </ol>
 
 <script src="{{ '/assets/fly-interp/fly-interp.js' | relative_url }}"></script>
