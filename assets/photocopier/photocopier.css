@@ -1,0 +1,78 @@
+/* Figures for "The perfect image generator is a photocopier". */
+.pc { --pc-line: #2a2a2a; --pc-ink: #eaeaea; --pc-dim: #a3a3a3; --pc-green: #b5e853; --pc-orange: #f08a4b; color-scheme: dark; }
+.pc *, .pc { box-sizing: border-box; min-width: 0; }
+.pc-fig { scroll-margin-top: 64px; margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid var(--pc-line); border-radius: 4px; }
+@media (max-width: 560px) { .pc-fig { padding: 14px 12px; } }
+@media (min-width: 1100px) { .pc-wide { margin-left: -60px; margin-right: -60px; } }
+.pc-fig > figcaption { color: var(--pc-dim); font-size: 13px; line-height: 1.5; margin-top: 14px; }
+.pc h4 { font-size: 14px !important; color: var(--pc-ink) !important; text-shadow: none !important; margin: 0 0 8px !important; }
+.pc-dim { color: var(--pc-dim); font-size: 13px; font-weight: normal; }
+.pc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pc-btn, .pc-link {
+  font: inherit; font-size: 13px; color: var(--pc-ink); background: #141414; border: 1px solid #333;
+  border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; text-align: left;
+}
+.pc-btn:hover { border-color: #666; }
+.pc-btn[aria-pressed="true"] { background: var(--pc-green); border-color: var(--pc-green); color: #0b0b0b; }
+.pc button:focus-visible, .pc input:focus-visible, .pc canvas:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pc-buttons { margin-top: 16px; }
+
+.pc-param { margin-top: 12px; font-size: 13px; color: var(--pc-dim); }
+.pc-param label { display: flex; justify-content: space-between; gap: 8px; }
+.pc-param output { color: var(--pc-ink); text-align: right; }
+.pc-param input[type=range] { width: 100%; accent-color: var(--pc-green); height: 28px; margin: 4px 0 0; }
+.pc-sliders, .pc-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.pc-stage { margin-top: 16px; }
+.pc-stage canvas, #pc-v-main { display: block; width: 100%; border: 1px solid var(--pc-line); }
+#pc-v-main { cursor: crosshair; touch-action: manipulation; }
+.pc-summary { font-size: 14px; line-height: 1.5; color: var(--pc-ink); margin: 12px 0 0; min-height: 3em; }
+.pc-lower { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; margin-top: 18px; padding-top: 16px; border-top: 1px dashed #333; }
+@media (max-width: 640px) {
+  .pc-sliders, .pc-lower { grid-template-columns: minmax(0, 1fr); }
+  .pc-stage { gap: 0 10px; }
+  .pc-stage h4 { min-height: 4.4em; }
+  .pc-stage h4 .pc-dim { display: block; }
+}
+
+.pc-hist { display: flex; gap: 4px; align-items: flex-end; height: 170px; }
+.pc-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; font-size: 13px; color: var(--pc-dim); font-variant-numeric: tabular-nums; }
+.pc-col i { display: block; background: var(--pc-orange); border-radius: 2px 2px 0 0; min-height: 0; }
+.pc-col b { font-weight: normal; color: var(--pc-ink); }
+.pc-col span { border-top: 1px solid #4a4a4a; padding-top: 4px; }
+.pc-col.pc-real i { background: var(--pc-green); }
+.pc-col.pc-real span { color: var(--pc-green); font-weight: bold; }
+.pc-axis { text-align: center; font-size: 13px; color: var(--pc-dim); margin: 4px 0 0; }
+.pc-stats { display: grid; gap: 10px; align-content: start; }
+.pc-stats div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; align-items: center; }
+.pc-stats b { font-size: 26px; font-weight: normal; line-height: 1.1; color: var(--pc-green); }
+.pc-stats span { font-size: 13px; line-height: 1.4; color: var(--pc-dim); }
+
+.pc-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; margin-top: 14px; }
+.pc-thumb { font: inherit; font-size: 13px; line-height: 1.3; color: var(--pc-dim); background: #101010; border: 1px solid #242424; border-radius: 3px; padding: 3px; cursor: pointer; }
+.pc-thumb canvas { display: block; width: 100%; image-rendering: pixelated; }
+.pc-thumb:hover { border-color: #777; }
+.pc-thumb[aria-pressed="true"] { border-color: #fff; color: #fff; }
+
+.pc-vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; margin: 16px 0 18px; }
+@media (max-width: 700px) { .pc-vgrid { grid-template-columns: minmax(0, 1fr); } }
+.pc-voters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pc-voter { font-size: 13px; line-height: 1.4; color: var(--pc-dim); }
+.pc-voter canvas { display: block; width: 100%; border: 1px solid var(--pc-line); margin-bottom: 4px; }
+.pc-voter b { color: var(--pc-ink); font-weight: normal; }
+.pc-ord { overflow-x: auto; }
+.pc-ord table { width: 100% !important; max-width: 640px; table-layout: fixed; border-collapse: separate; border-spacing: 2px; margin: 0 !important; }
+.pc-ord th, .pc-ord td { font-size: 13px; text-align: center; padding: 4px 0 !important; border: 0 !important; font-weight: normal; font-variant-numeric: tabular-nums; color: var(--pc-dim); }
+.pc-ord tr { background: none !important; border: 0 !important; }
+.pc-ord thead button { width: 100%; text-align: center; padding: 4px 0; }
+.pc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.pc-eqn { font-size: 17px; line-height: 1.5; color: var(--pc-green); text-align: center; margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; }
+.pc-eqn small { display: block; font-size: 13px; color: var(--pc-dim); margin-top: 6px; }
+.pc-seam { font-size: 13px; line-height: 1.5; overflow-x: auto; background: #0b0b0b; border: 1px solid var(--pc-line); border-radius: 4px; padding: 14px; color: var(--pc-dim); }
+.pc-seam b { color: var(--pc-green); font-weight: normal; }
+.pc-seam u { color: var(--pc-orange); text-decoration: none; }
+.pc-refs li { list-style: decimal !important; margin: 6px 0; font-size: 14px; }
+.pc-link { color: var(--pc-green); min-height: 0; padding: 1px 7px; }
+.pc-link:hover { border-color: var(--pc-green); }
+.pc-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pc-eqn small sub { font-size: 12px; }

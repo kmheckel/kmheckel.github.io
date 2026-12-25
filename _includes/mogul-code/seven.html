@@ -1,0 +1,16 @@
+<figure class="mgc mgc-fig" id="mgc-seven" aria-label="Seven coins, two flips: play against the page">
+  <p class="mgc-rules">Flip one or two coins. The rightmost coin you flip must go from heads to tails. If you cannot move, you lose.</p>
+  <div class="mgc-coins" role="group" aria-label="Seven coins, left to right"></div>
+  <p class="mgc-say" aria-live="polite"></p>
+  <div class="mgc-row">
+    <button type="button" class="mgc-btn mgc-go" data-do="move">Flip them</button>
+    <button type="button" class="mgc-btn" data-do="clear">Clear picks</button>
+    <button type="button" class="mgc-btn" data-do="hint" hidden>Pick a winning move</button>
+    <button type="button" class="mgc-btn" data-do="pass">Make the page move</button>
+    <button type="button" class="mgc-btn" data-do="again">Start again</button>
+    <button type="button" class="mgc-btn" data-do="deal">New deal</button>
+    <button type="button" class="mgc-btn" data-do="reveal" aria-pressed="false">Reveal the numbers</button>
+  </div>
+  <div class="mgc-xor" hidden></div>
+  <figcaption>H on green is heads, T is tails. A dashed ring marks your picks, a blue ring the last coins flipped. The coins left of your rightmost pick may go either way.</figcaption>
+</figure>

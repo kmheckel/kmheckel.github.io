@@ -1,0 +1,25 @@
+<figure class="mgc mgc-fig" id="mgc-climb" aria-label="Change the number of coins and flips and see the losing positions">
+  <div class="mgc-row" role="group" aria-label="Settings to try">
+    <button type="button" class="mgc-btn" data-set="7,2">7 coins, 2 flips</button>
+    <button type="button" class="mgc-btn" data-set="8,3">8, 3</button>
+    <button type="button" class="mgc-btn" data-set="15,2">15, 2</button>
+    <button type="button" class="mgc-btn" data-set="18,5">18, 5</button>
+    <button type="button" class="mgc-btn" data-set="23,6">23, 6</button>
+    <button type="button" class="mgc-btn" data-set="24,7">24, 7</button>
+  </div>
+  <div class="mgc-ctl">
+    <div><label for="mgc-n"><span>Coins in the row</span><output id="mgc-n-out" for="mgc-n"></output></label><input type="range" id="mgc-n" min="3" max="24" value="7"></div>
+    <div><label for="mgc-t"><span>Flips allowed per move, at most</span><output id="mgc-t-out" for="mgc-t"></output></label><input type="range" id="mgc-t" min="2" max="7" value="2"></div>
+  </div>
+  <div class="mgc-metrics">
+    <div><span>Losing positions</span><b id="mgc-m1"></b><span id="mgc-m1s"></span></div>
+    <div><span>Closest two are apart by</span><b id="mgc-m2"></b><span id="mgc-m2s"></span></div>
+    <div><span>Reach of the repair</span><b id="mgc-m3"></b><span id="mgc-m3s"></span></div>
+  </div>
+  <p class="mgc-name" aria-live="polite"></p>
+  <div class="mgc-two">
+    <div><p class="mgc-h4">Number on each coin, left to right. Powers of two are underlined.</p><div class="mgc-list"></div></div>
+    <div><p class="mgc-h4">Losing positions, sorted by how many heads they show</p><div class="mgc-bars"></div></div>
+  </div>
+  <figcaption>Every setting is worked out in your browser by listing all the losing positions.</figcaption>
+</figure>

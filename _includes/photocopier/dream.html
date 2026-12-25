@@ -1,0 +1,39 @@
+<figure class="pc pc-fig pc-wide" id="pc-dream" aria-label="Dream a hand: the exact denoiser with a patch-width slider">
+  <div class="pc-row" role="group" aria-label="Presets"><span class="pc-dim">Try</span><span id="pc-presets" class="pc-row"></span></div>
+  <div class="pc-sliders">
+    <div class="pc-param">
+      <label for="pc-width"><span>Patch each pixel sees</span><output id="pc-width-out" for="pc-width"></output></label>
+      <input type="range" id="pc-width">
+    </div>
+    <div class="pc-param">
+      <label for="pc-look"><span>Opening steps that see everything</span><output id="pc-look-out" for="pc-look"></output></label>
+      <input type="range" id="pc-look" min="0" max="30" step="1" value="0">
+    </div>
+  </div>
+  <div class="pc-stage">
+    <div><h4>The dream <span id="pc-step" class="pc-dim"></span></h4><canvas id="pc-main" role="img" aria-label="The image being denoised"></canvas></div>
+    <div><h4>Nearest training hand <span id="pc-near-n" class="pc-dim"></span></h4><canvas id="pc-near" role="img" aria-label="The training image closest to the dream"></canvas></div>
+  </div>
+  <p class="pc-summary" id="pc-summary"></p>
+  <div class="pc-lower">
+    <div>
+      <h4>Fingers per dream <span id="pc-total" class="pc-dim"></span></h4>
+      <div class="pc-hist" id="pc-hist" role="img" aria-label="Histogram of finger counts"></div>
+    </div>
+    <div class="pc-stats">
+      <div><b id="pc-s-copy">–</b><span>exact copies of a training hand</span></div>
+      <div><b id="pc-s-five">–</b><span>have five fingers</span></div>
+      <div><b id="pc-s-clean">–</b><span>are cleanly formed: every finger exactly 2 pixels wide</span></div>
+    </div>
+  </div>
+  <div class="pc-row pc-buttons">
+    <button type="button" class="pc-btn" id="pc-replay">Replay this dream</button>
+    <button type="button" class="pc-btn" id="pc-more">Dream 40 more</button>
+    <button type="button" class="pc-btn" id="pc-data">New training hands</button>
+    <button type="button" class="pc-btn" id="pc-reset">Reset</button>
+  </div>
+  <div class="pc-gallery" id="pc-gallery" role="group" aria-label="The latest 40 dreams. Choose one to look at it."></div>
+  <p class="pc-sr" id="pc-live" aria-live="polite"></p>
+  <noscript><p>This figure needs JavaScript.</p></noscript>
+  <figcaption>Every pixel of every dream comes from an exact formula applied to 200 training hands, all with five fingers. In the nearest-hand panel, hollow squares are ink the dream left out, and orange dots are ink it added. The number under each small picture is its finger count, taken on the row just above the palm; * marks a hand with a finger that is not 2 pixels wide. The same 40 noise images are used at every slider setting.</figcaption>
+</figure>
