@@ -1,0 +1,17 @@
+<figure class="pd pd-fig pd-wide" id="pd-recipe" aria-label="Copy one leg's recipe onto another">
+  <div class="pd-row">
+    <label class="pd-rlabel" for="pd-from">Recipe of</label><select id="pd-from"></select>
+    <label class="pd-rlabel" for="pd-to">tried on</label><select id="pd-to"></select>
+  </div>
+  <div class="pd-row">
+    <span class="pd-rlabel">Group by</span>
+    <button type="button" class="pd-chip" data-g="hemilineage" aria-pressed="true">Hemilineage</button>
+    <button type="button" class="pd-chip" data-g="cell type" aria-pressed="false">Cell type</button>
+    <button type="button" class="pd-chip" data-g="type, in all six legs" aria-pressed="false">Types in all six legs</button>
+    <button type="button" class="pd-chip" data-g="random bags of types" aria-pressed="false">Random bags</button>
+  </div>
+  <canvas id="pd-heat" role="img" aria-label="Similarity of each muscle's recipe on one leg with each muscle on the other"></canvas>
+  <p class="pd-note" id="pd-cell" aria-live="polite">Tap a square.</p>
+  <p class="pd-note" id="pd-score" aria-live="polite">Loading.</p>
+  <figcaption>Rows: muscles of the first leg. Columns: the same 16 muscles of the second. Brighter means the two muscles get their input from the same groups in the same proportions. A bright diagonal means the recipe picks out the matching muscle. The score is the diagonal mean minus the off-diagonal mean, divided by the same figure for left against right.</figcaption>
+</figure>

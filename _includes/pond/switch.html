@@ -1,0 +1,20 @@
+<figure class="pd pd-fig pd-wide" id="pd-switch" aria-label="Which way each premotor cell sends its output, in the fly and the worm">
+  <p class="pd-note">Each dot is one premotor cell. Left or right edge: all of its output in this pair goes one way. Middle: it feeds both.</p>
+  <p class="pd-note" style="color:#b5e853">Fly leg: push muscle or pull muscle of one joint</p>
+  <canvas id="pd-flydots" role="img" aria-label="Fly premotor cells pile up at the two ends"></canvas>
+  <p class="pd-note" id="pd-flyread" aria-live="polite">Loading.</p>
+  <p class="pd-note" style="color:#6fb4ff">Worm: choose the pair</p>
+  <div class="pd-row">
+    <button type="button" class="pd-chip" data-w="dv" aria-pressed="true">Dorsal or ventral</button>
+    <button type="button" class="pd-chip" data-w="ab" aria-pressed="false">Forward or backward</button>
+    <button type="button" class="pd-chip" data-w="cross" aria-pressed="false">One layer down</button>
+  </div>
+  <div class="pd-row">
+    <span class="pd-rlabel">Animal</span>
+    <button type="button" class="pd-chip" data-sex="herm" aria-pressed="true">Hermaphrodite</button>
+    <button type="button" class="pd-chip" data-sex="male" aria-pressed="false">Male</button>
+  </div>
+  <canvas id="pd-wormdots" role="img" aria-label="Worm cells on the chosen pair"></canvas>
+  <p class="pd-note" id="pd-wormread" aria-live="polite">Loading.</p>
+  <figcaption>Dot area grows with the cell's synapse count. Fly: six legs pooled, three antagonist pairs, male nerve cord. Worm: chemical synapses of Cook et al. The counts are not the same unit (synapses in the fly, electron-microscope sections in the worm).</figcaption>
+</figure>
