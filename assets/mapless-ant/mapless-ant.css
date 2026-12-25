@@ -1,0 +1,87 @@
+/* The ant that is never anywhere: figures for the hacker theme. Every class starts with an-.
+   Blue is what was learned, green is what the ant does now, orange is lost. */
+.an {
+  --an-panel: #0b0b0b;
+  --an-line: #2a2a2a;
+  --an-ink: #eaeaea;
+  --an-dim: #a3a3a3;
+  --an-green: #b5e853;
+  --an-blue: #6fb0ff;
+  --an-lost: #ff8a4c;
+  color-scheme: dark;
+}
+.an *, .an *::before, .an *::after { box-sizing: border-box; min-width: 0; }
+.an-fig {
+  margin: 28px 0 32px;
+  padding: 18px;
+  background: var(--an-panel);
+  border: 1px solid var(--an-line);
+  border-radius: 4px;
+}
+.an-fig > figcaption { color: var(--an-dim); font-size: 13px; line-height: 1.5; margin-top: 12px; }
+.an canvas { display: block; width: 100%; }
+@media (min-width: 1100px) { .an-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 520px) { .an-fig { padding: 12px; margin-left: -4px; margin-right: -4px; } }
+
+.an-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.an-top { margin-bottom: 12px; }
+.an-rlabel { color: var(--an-dim); font-size: 13px; }
+.an-gap { margin-left: 10px; }
+.an-btn {
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--an-ink);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 3px;
+  padding: 6px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.an-btn:hover { border-color: #666; }
+.an-btn[aria-pressed="true"] { background: var(--an-green); border-color: var(--an-green); color: #0b0b0b; }
+.an-btn:disabled { opacity: 0.45; cursor: default; }
+.an button:focus-visible, .an input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.an input[type=range] { accent-color: var(--an-green); height: 32px; width: 150px; margin: 0; }
+.an output { color: var(--an-ink); font-size: 13px; min-width: 3.4em; }
+
+.an-field, .an-gfield { border: 1px solid #1d1d1d; background: #050505; cursor: crosshair; touch-action: manipulation; }
+.an-field.an-drawing { touch-action: none; border-color: var(--an-blue); }
+.an-status { font-size: 14px; line-height: 1.5; color: var(--an-ink); margin: 10px 0 0; min-height: 3em; }
+.an-panels { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px 24px; }
+@media (max-width: 760px) { .an-panels { grid-template-columns: minmax(0, 1fr); } }
+.an-h { font-size: 13px; color: var(--an-ink); margin: 10px 0 4px; }
+.an-note { font-size: 13px; line-height: 1.45; color: var(--an-dim); margin: 6px 0 0; }
+.an-ctl { border-top: 1px dashed #333; margin-top: 16px; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.an-lab { min-width: 9.5em; }
+/* On a phone, keep the experiments within a thumb's reach of the field. */
+@media (max-width: 760px) {
+  #an-lab { display: flex; flex-direction: column; }
+  #an-lab .an-panels { order: 1; }
+  #an-lab > figcaption { order: 2; }
+}
+@media (max-width: 520px) {
+  .an-lab { min-width: 100%; }
+  .an-gap { margin-left: 0; }
+}
+.an-gfield { margin-top: 12px; }
+.an-gctl { margin-top: 12px; }
+.an-gs, .an-shift-s { min-height: 1.5em; }
+.an-shift-c { margin-top: 10px; }
+.an-shift-ctl { margin-bottom: 10px; }
+
+.an-bar { display: grid; grid-template-columns: 19em minmax(0, 1fr) 5.5em; gap: 10px; align-items: center; font-size: 13px; margin: 5px 0; color: var(--an-ink); }
+.an-bar-t { position: relative; height: 14px; background: #161616; border-radius: 2px; }
+.an-bar-f { display: block; height: 100%; background: var(--an-green); border-radius: 0 2px 2px 0; }
+.an-bar-k { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--an-blue); display: none; }
+.an-live .an-bar-k { display: block; }
+.an-bar-v { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .an-bar { grid-template-columns: minmax(0, 1fr) 5.5em; gap: 2px 8px; margin: 9px 0; }
+  .an-bar-l { grid-column: 1 / -1; }
+}
+.an-rule {
+  font-size: 17px; line-height: 1.5; color: #b5e853; text-align: center;
+  margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px;
+}

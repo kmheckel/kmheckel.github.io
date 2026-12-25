@@ -1,0 +1,43 @@
+<figure class="an an-fig an-wide" id="an-lab" aria-label="An ant that follows a route by familiarity alone">
+  <div class="an-row an-top">
+    <button type="button" class="an-btn an-run" aria-pressed="false">Release</button>
+    <button type="button" class="an-btn an-step">One step</button>
+    <button type="button" class="an-btn an-again">Back to the start</button>
+    <span class="an-rlabel an-gap">Speed</span><div class="an-row an-speeds" role="group" aria-label="Speed"></div>
+  </div>
+  <div class="an-row an-top"><span class="an-rlabel">Click the grass to</span><div class="an-row an-tools" role="group" aria-label="What clicking the grass does"></div></div>
+  <canvas class="an-field" role="img" aria-label="Map of the grass, the walked route and the ant's path. The ant itself never sees this view."></canvas>
+  <p class="an-status" aria-live="polite">Loading…</p>
+  <div class="an-panels">
+    <div>
+      <p class="an-h an-eye-h">What the ant sees now, and the memory it matches</p>
+      <canvas class="an-eye" role="img" aria-label="Skyline seen by the ant, with the closest stored skyline outlined"></canvas>
+      <p class="an-h">Familiarity as it turns on the spot</p>
+      <canvas class="an-turn" role="img" aria-label="Familiarity of each heading, with the chosen heading marked"></canvas>
+    </div>
+    <div>
+      <p class="an-h an-mem-h">Everything it remembers</p>
+      <canvas class="an-mem" role="img" aria-label="The whole memory, one row per stored view"></canvas>
+      <p class="an-note an-mem-note"></p>
+    </div>
+  </div>
+  <div class="an-ctl">
+    <div class="an-row"><span class="an-rlabel an-lab">Kidnap</span>
+      <button type="button" class="an-btn an-kid" data-at="0.3" data-off="0">back to 30%</button>
+      <button type="button" class="an-btn an-kid" data-at="0" data-off="0.25">25 cm beside the start</button>
+      <button type="button" class="an-btn an-kid" data-at="0" data-off="1">1 m beside the start</button>
+    </div>
+    <div class="an-row"><label class="an-rlabel an-lab" for="an-pull">Plants pulled</label>
+      <input id="an-pull" class="an-pull" type="range" min="0" max="60" step="5" value="0"><output class="an-pull-out" for="an-pull">0%</output>
+      <button type="button" class="an-btn an-keys">Find plants it cannot lose</button>
+      <button type="button" class="an-btn an-replant">Replant all</button>
+    </div>
+    <div class="an-row"><span class="an-rlabel an-lab">Pixels</span><div class="an-row an-pixels" role="group" aria-label="Pixels in the ant's view"></div></div>
+    <div class="an-row"><span class="an-rlabel an-lab">Memory</span><div class="an-row an-kinds" role="group" aria-label="Kind of memory"></div></div>
+    <div class="an-row"><span class="an-rlabel an-lab">World</span>
+      <button type="button" class="an-btn an-new">New world</button>
+      <button type="button" class="an-btn an-reset">Reset everything</button><span class="an-rlabel an-seed"></span>
+    </div>
+  </div>
+  <figcaption>Top: 13 m of a grassy field from above. Each dot is a plant; bigger means taller. The dashed blue line is the one training walk, the solid green line is the ant now. The petals around the ant show how familiar each heading looks. You see the map. The ant gets only the strip below it: the height of the skyline in each direction, straight ahead in the middle, with the closest memory outlined in blue.</figcaption>
+</figure>
