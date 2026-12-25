@@ -1,0 +1,45 @@
+<figure class="nc nc-fig nc-wide" id="nc-inside" aria-label="Two dishes with the same picture and different hidden numbers">
+  <div class="nc-row" role="group" aria-label="What to do to the hidden numbers in the second dish">
+    <span class="nc-grp">
+    <span class="nc-lab">Second dish</span>
+    <button type="button" class="nc-btn" data-do="shuffle" aria-pressed="true">shuffle the hidden numbers</button>
+    <button type="button" class="nc-btn" data-do="zero" aria-pressed="false">set them to zero</button>
+    <button type="button" class="nc-btn" data-do="none" aria-pressed="false">leave them alone</button>
+    </span>
+  </div>
+  <div class="nc-row">
+    <span class="nc-grp">
+    <span class="nc-lab">Rule</span>
+    <button type="button" class="nc-btn" data-kind="persist" aria-pressed="false">persist</button>
+    <button type="button" class="nc-btn" data-kind="heal" aria-pressed="true">heal</button>
+    </span>
+    <span class="nc-grp">
+    <span class="nc-lab">Training run</span>
+    <button type="button" class="nc-btn" data-run="0" aria-pressed="true">1</button>
+    <button type="button" class="nc-btn" data-run="1" aria-pressed="false">2</button>
+    <button type="button" class="nc-btn" data-run="2" aria-pressed="false">3</button>
+    </span>
+  </div>
+  <div class="nc-two">
+    <div data-dish="0">
+      <h4>First dish: untouched</h4>
+      <canvas class="nc-canvas nc-pic" width="640" height="480" role="img" aria-label="Untouched creature"></canvas>
+      <p class="nc-read">error <b data-out="e">–</b></p>
+      <p class="nc-sub">Its eight hidden numbers</p>
+      <div class="nc-hid"></div>
+    </div>
+    <div data-dish="1">
+      <h4>Second dish: <span data-out="name">hidden numbers shuffled</span></h4>
+      <canvas class="nc-canvas nc-pic" width="640" height="480" role="img" aria-label="Creature with altered hidden numbers"></canvas>
+      <p class="nc-read">error <b data-out="e">–</b></p>
+      <p class="nc-sub">Its eight hidden numbers</p>
+      <div class="nc-hid"></div>
+    </div>
+  </div>
+  <div class="nc-row nc-ctl">
+    <button type="button" class="nc-btn" data-act="play">Play</button>
+    <button type="button" class="nc-btn" data-act="reset">Back to the start</button>
+    <span class="nc-lab" data-out="t">0 steps after the change</span>
+  </div>
+  <figcaption>Both creatures grew for 100 steps from the same seed with the same random updates, so they were identical. Then the second one's hidden numbers were changed, and its colours were not. Hidden maps: green is positive, blue is negative, black is zero.</figcaption>
+</figure>
