@@ -1,0 +1,58 @@
+/* Reward hacking figures. Black ground, monospace, green for safe, orange for loops. */
+.pm { --pm-panel: #0b0b0b; --pm-line: #2a2a2a; --pm-ink: #eaeaea; --pm-dim: #a3a3a3; --pm-green: #b5e853; --pm-loop: #ff8a3d; color-scheme: dark; }
+.pm * { box-sizing: border-box; min-width: 0; }
+.pm-fig { margin: 28px 0 32px; padding: 18px; background: var(--pm-panel); border: 1px solid var(--pm-line); border-radius: 4px; }
+.pm-fig > figcaption { color: var(--pm-dim); font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .pm-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .pm-fig { padding: 14px 12px; } }
+.pm canvas { display: block; }
+.pm button:focus-visible, .pm input:focus-visible, .pm canvas:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.pm-lead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 760px) { .pm-lead { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+#pm-grid { cursor: crosshair; touch-action: manipulation; }
+.pm-under { margin-top: 10px; }
+.pm-tally { font-size: 13px; color: var(--pm-ink); font-variant-numeric: tabular-nums; }
+
+.pm-btn {
+  font: inherit; font-size: 13px; color: var(--pm-ink); background: #141414; border: 1px solid #3a3a3a;
+  border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; text-align: left;
+}
+.pm-btn:hover { border-color: #777; }
+.pm-btn[aria-pressed="true"] { background: var(--pm-green); border-color: var(--pm-green); color: #0b0b0b; }
+#pm-play[aria-pressed="true"] { background: #141414; border-color: #3a3a3a; color: var(--pm-ink); }
+.pm-big { font-size: 15px; min-height: 44px; padding: 8px 14px; border-color: var(--pm-green); color: var(--pm-green); }
+.pm-btn[hidden] { display: none; }
+.pm-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pm-row + .pm-row { margin-top: 8px; }
+.pm-rlabel { color: var(--pm-dim); font-size: 13px; margin-right: 4px; }
+.pm-group { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px dashed #333; }
+.pm-group:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.pm-verdict { font-size: 16px; line-height: 1.4; color: var(--pm-green); margin: 0 0 14px; min-height: 4.2em; }
+.pm-verdict.pm-bad { color: var(--pm-loop); }
+.pm-note { font-size: 13px; line-height: 1.5; color: var(--pm-dim); margin: 8px 0; }
+.pm-row .pm-note { margin: 0; }
+.pm-param { font-size: 13px; color: var(--pm-dim); margin-bottom: 8px; }
+.pm-param label { display: flex; justify-content: space-between; gap: 8px; }
+.pm-param output { color: var(--pm-ink); white-space: nowrap; }
+.pm-param input { width: 100%; accent-color: var(--pm-green); height: 28px; margin: 4px 0 0; }
+
+.pm-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .pm-three { grid-template-columns: minmax(0, 1fr); } }
+.pm-three h4 { font-size: 14px !important; color: var(--pm-ink) !important; text-shadow: none !important; margin: 0 0 8px !important; }
+
+.pm-scroll { overflow-x: auto; margin-top: 10px; }
+.pm-table { width: 100%; margin: 0 !important; border-collapse: collapse; font-size: 13px; }
+.pm-table th, .pm-table td { padding: 7px 8px !important; font-size: 13px; line-height: 1.35; border: 0 !important; border-bottom: 1px solid #222 !important; text-align: right; font-variant-numeric: tabular-nums; color: var(--pm-ink); vertical-align: bottom; }
+.pm-table th { color: var(--pm-dim); font-weight: normal; }
+.pm-table th:first-child, .pm-table td:first-child { text-align: left; }
+.pm-table td.pm-same { color: var(--pm-green); }
+.pm-table td.pm-l { color: var(--pm-loop); }
+.pm-table td.pm-pick { white-space: nowrap; }
+@media (max-width: 560px) { .pm-table th, .pm-table td { padding: 6px 3px !important; } }
+.pm-svg { display: block; margin-top: 12px; }
+.pm-svg text { font-family: inherit; font-size: 12px; fill: var(--pm-dim); }
+
+.pm-eqn { font-size: 18px; color: var(--pm-green); text-align: center; margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; overflow-x: auto; }
+.pm-eqn small { display: block; font-size: 13px; color: var(--pm-dim); margin-top: 6px; }
+.pm-refs li { margin: 6px 0; font-size: 14px; overflow-wrap: anywhere; }

@@ -1,0 +1,41 @@
+<figure class="gf gf-fig gf-wide" id="gf-grow" aria-label="Grow a fly from the rule table and give it sugar">
+  <div class="gf-row">
+    <button type="button" class="gf-chip gf-go" id="gf-load">Load the rule table (225 KB)</button>
+    <button type="button" class="gf-chip gf-go" id="gf-new">Grow a new fly</button>
+    <button type="button" class="gf-chip" id="gf-first">Back to fly 1</button>
+  </div>
+  <div class="gf-row">
+    <span class="gf-rlabel">Built from</span>
+    <button type="button" class="gf-chip" data-gain="0" aria-pressed="true">Rule list</button>
+    <button type="button" class="gf-chip" data-gain="1.3" aria-pressed="false">Genes ×1.3 (343 KB)</button>
+    <button type="button" class="gf-chip" data-gain="1" aria-pressed="false">Genes ×1.0</button>
+  </div>
+  <label class="gf-slider"><span>Genome: <output id="gf-sizeout">100,000 rules, 225 KB</output></span><input type="range" id="gf-size" min="0" max="5" step="1" value="5"></label>
+  <div class="gf-row">
+    <span class="gf-rlabel">Stimulate</span>
+    <button type="button" class="gf-chip" data-taste="sugar" aria-pressed="true">Sugar</button>
+    <button type="button" class="gf-chip" data-taste="bitter" aria-pressed="false">Sugar + bitter</button>
+    <button type="button" class="gf-chip" data-taste="other" aria-pressed="false">Another sense</button>
+  </div>
+  <div class="gf-row">
+    <span class="gf-rlabel">Sugar on</span>
+    <button type="button" class="gf-chip" data-side="1" aria-pressed="true">Right side</button>
+    <button type="button" class="gf-chip" data-side="0" aria-pressed="false">Left side</button>
+  </div>
+  <div class="gf-row">
+    <span class="gf-rlabel">Break it</span>
+    <button type="button" class="gf-chip" id="gf-silence" aria-pressed="false">Silence Roundup</button>
+    <button type="button" class="gf-chip" id="gf-scramble" aria-pressed="false">Scramble the table</button>
+    <button type="button" class="gf-chip" id="gf-nodice" aria-pressed="false">No synapse dice</button>
+  </div>
+  <p class="gf-note" id="gf-status" aria-live="polite">Loading…</p>
+  <div class="gf-metrics">
+    <div class="gf-metric gf-big"><span class="gf-mname">MN9 spikes in 1 s, fly <span id="gf-fly">1</span></span><b id="gf-mn9">–</b><span>real brain on sugar: <span id="gf-real">–</span></span></div>
+    <div class="gf-metric"><span class="gf-mname">Connections grown</span><b id="gf-edges">–</b><span>real brain: 2.7 million</span></div>
+    <div class="gf-metric"><span class="gf-mname">Neurons that fired</span><b id="gf-active">–</b><span>of 139,255</span></div>
+    <div class="gf-metric"><span class="gf-mname">Shared wiring</span><b id="gf-shared">–</b><span id="gf-sharedsub">grow a second fly to compare</span></div>
+  </div>
+  <div class="gf-canvas"><canvas id="gf-raster" role="img" aria-label="Spike times over one second for sugar neurons, bitter neurons, premotor neurons and the two MN9 motor neurons, with the whole brain's spike count underneath"></canvas></div>
+  <div class="gf-scroll"><table class="gf-table"><thead><tr><th>Your runs, newest first</th><th>MN9</th><th><span class="gf-sr">bar</span></th></tr></thead><tbody id="gf-log"></tbody></table></div>
+  <figcaption>Your browser draws the whole wiring from the table and then steps all 139,255 neurons every 0.1 ms. Each tick is a spike; two rows per name are the left and right cell (six of the sugar neurons on the stimulated side are shown). The fly number seeds both the growth and the taste neurons' random spikes, so fly 7 is the same fly for everyone.</figcaption>
+</figure>

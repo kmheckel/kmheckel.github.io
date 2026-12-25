@@ -1,0 +1,9 @@
+<figure class="pc pc-fig" id="pc-count" aria-label="Exact count of locally correct knuckle rows">
+  <div class="pc-param">
+    <label for="pc-c-width"><span>Window that gets checked</span><output id="pc-c-out" for="pc-c-width"></output></label>
+    <input type="range" id="pc-c-width" min="5" max="27" step="2" value="7">
+  </div>
+  <div class="pc-hist" id="pc-c-hist" role="img" aria-label="Locally correct rows by finger count"></div>
+  <p class="pc-summary" id="pc-c-sum" aria-live="polite"></p>
+  <figcaption>No sampling here: this is a complete count. The training set is every hand the recipe allows. The bars count the 28-pixel knuckle rows in which each window also appears, at the same place, in some real hand, sorted by the number of fingers in the row.</figcaption>
+</figure>

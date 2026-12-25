@@ -1,0 +1,57 @@
+/* Fly-circuit figures: black ground, monospace, green for excitatory, blue for inhibitory. */
+.fi { color-scheme: dark; }
+.fi *, figure.fi { box-sizing: border-box; min-width: 0; }
+.fi-fig { margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 4px; }
+.fi-fig > figcaption { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .fi-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .fi-fig { padding: 14px 12px; } }
+.fi-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.fi-rlabel { color: #a3a3a3; font-size: 13px; min-width: 5.2em; }
+.fi-chip { font: inherit; font-size: 13px; color: #eaeaea; background: #141414; border: 1px solid #444; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.fi-chip:hover:not(:disabled) { border-color: #888; }
+.fi-chip[aria-pressed="true"] { background: #b5e853; border-color: #b5e853; color: #0b0b0b; }
+.fi-chip[aria-pressed="true"]::before { content: "✓ "; }
+.fi-chip:disabled { color: #6c6c6c; border-color: #2a2a2a; cursor: default; }
+.fi-go:not(:disabled) { border-color: #b5e853; color: #b5e853; }
+.fi button:focus-visible, .fi input:focus-visible, .fi canvas:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fi-note { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin: 0 0 8px; overflow-wrap: anywhere; }
+.fi-note b { color: #eaeaea; }
+.fi-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0; padding: 12px 0; border-top: 1px dashed #333; border-bottom: 1px dashed #333; }
+.fi-metrics.fi-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fi-metric b { display: block; font-size: 30px; line-height: 1.1; color: #b5e853; font-weight: normal; font-variant-numeric: tabular-nums; }
+.fi-metric span { display: block; font-size: 13px; color: #a3a3a3; }
+.fi-metric span.fi-mname { color: #eaeaea; margin-bottom: 4px; }
+.fi-gridbox { width: 100%; }
+.fi-gridbox canvas { display: block; cursor: pointer; touch-action: manipulation; margin: 0 0 8px; }
+.fi-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #a3a3a3; }
+.fi-sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.fi-exc { background: #b5e853; }
+.fi-inh { background: linear-gradient(#6fb4ff 0 5px, #000 5px 7px, #6fb4ff 7px); }
+.fi-unk { background: radial-gradient(#000 0 2px, #9a9a9a 3px); }
+.fi-gone { background: #161616; border: 1px solid #555; }
+.fi h4 { font-size: 14px !important; color: #eaeaea !important; text-shadow: none !important; margin: 18px 0 8px !important; }
+.fi-found { max-height: 330px; overflow: auto; }
+.fi-frow { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.fi-frow .fi-chip { flex: none; width: 7.4em; padding: 3px 6px; min-height: 30px; text-align: left; }
+.fi-frow svg { display: block; flex: none; }
+.fi-slider { display: block; font-size: 13px; color: #a3a3a3; margin: 8px 0; }
+.fi-slider output { color: #eaeaea; }
+.fi-slider input { width: 100%; accent-color: #b5e853; height: 32px; margin: 4px 0 0; }
+.fi-curve { width: 100%; }
+.fi-curve svg { display: block; }
+.fi-curve .fi-tick { fill: #a3a3a3; font-size: 12px; font-family: inherit; }
+.fi-mark { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.fi-m1 { background: #b5e853; border-radius: 50%; }
+.fi-m2 { background: #6fb4ff; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.fi-m3 { background: #eaeaea; }
+.fi-scroll { overflow-x: auto; }
+.fi-table { width: 100%; table-layout: fixed; font-size: 13px; margin: 0 !important; border-collapse: collapse; }
+.fi-table th, .fi-table td { padding: 5px 6px !important; border: 0 !important; border-bottom: 1px solid #222 !important; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.fi-table th { color: #a3a3a3; font-weight: normal; }
+.fi-table th:nth-child(1) { width: 62%; }
+.fi-table th:nth-child(2) { width: 4em; }
+.fi-table td.fi-num { color: #b5e853; font-variant-numeric: tabular-nums; }
+.fi-bar { display: block; height: 10px; min-width: 1px; background: #b5e853; }
+.fi-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 560px) { .fi-frow { gap: 4px; } .fi-frow .fi-chip { width: 6.2em; padding: 3px 4px; } }
+.fi-refs li { font-size: 14px; margin-bottom: 6px; overflow-wrap: anywhere; }

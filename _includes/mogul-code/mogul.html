@@ -1,0 +1,16 @@
+<figure class="mgc mgc-fig mgc-24" id="mgc-mogul" aria-label="Mogul: twenty-four coins, seven flips">
+  <p class="mgc-rules">Flip one to seven coins. The rightmost must go from heads to tails. Read the rows as one long line, left to right.</p>
+  <div class="mgc-coins" role="group" aria-label="Twenty-four coins, left to right"></div>
+  <p class="mgc-say" aria-live="polite"></p>
+  <div class="mgc-row">
+    <button type="button" class="mgc-btn mgc-go" data-do="move">Flip them</button>
+    <button type="button" class="mgc-btn" data-do="clear">Clear picks</button>
+    <button type="button" class="mgc-btn" data-do="hint" hidden>Pick a winning move</button>
+    <button type="button" class="mgc-btn" data-do="pass">Make the page move</button>
+    <button type="button" class="mgc-btn" data-do="again">Start again</button>
+    <button type="button" class="mgc-btn" data-do="deal">New deal</button>
+    <button type="button" class="mgc-btn" data-do="reveal" aria-pressed="false">Reveal the numbers</button>
+  </div>
+  <div class="mgc-xor" hidden></div>
+  <figcaption>The number under each coin comes from the smallest-number rule, with seven flips allowed. "Pick a winning move" chooses one with as few flips as possible.</figcaption>
+</figure>

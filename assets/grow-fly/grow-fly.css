@@ -1,0 +1,54 @@
+/* grow-fly figures: black ground, monospace, green for the grown, blue for the comparison. */
+.gf { color-scheme: dark; }
+.gf *, figure.gf { box-sizing: border-box; min-width: 0; }
+.gf-fig { margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 4px; }
+.gf-fig > figcaption { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .gf-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .gf-fig { padding: 14px 12px; } }
+.gf-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.gf-rlabel { color: #a3a3a3; font-size: 13px; min-width: 5.8em; }
+.gf-chip { font: inherit; font-size: 13px; color: #eaeaea; background: #141414; border: 1px solid #444; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.gf-chip:hover:not(:disabled) { border-color: #888; }
+.gf-chip[aria-pressed="true"] { background: #b5e853; border-color: #b5e853; color: #0b0b0b; }
+.gf-chip[aria-pressed="true"]::before { content: "✓ "; }
+.gf-chip:disabled { opacity: 0.5; cursor: default; }
+.gf-chip[hidden] { display: none; }
+.gf-go { border-color: #b5e853; color: #b5e853; }
+.gf button:focus-visible, .gf input:focus-visible, .gf .gf-hit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.gf-note { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin: 0 0 8px; overflow-wrap: anywhere; }
+.gf-note b { color: #eaeaea; }
+.gf-slider { display: block; font-size: 13px; color: #a3a3a3; margin: 8px 0; }
+.gf-slider output { color: #eaeaea; }
+.gf-slider input { display: block; width: 100%; accent-color: #b5e853; height: 32px; margin: 4px 0 0; }
+.gf-metrics { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr 1fr; gap: 14px; margin: 12px 0; padding: 12px 0; border-top: 1px dashed #333; border-bottom: 1px dashed #333; }
+@media (max-width: 640px) { .gf-metrics { grid-template-columns: 1fr 1fr; } }
+.gf-metric b, .gf-card b { display: block; font-size: 26px; line-height: 1.2; color: #eaeaea; font-weight: normal; font-variant-numeric: tabular-nums; }
+.gf-metric.gf-big b, .gf-card b { color: #b5e853; font-size: 36px; }
+.gf-metric span, .gf-card span { display: block; font-size: 13px; line-height: 1.4; color: #a3a3a3; }
+.gf-metric span span { display: inline; }
+.gf-metric span.gf-mname, .gf-card span.gf-mname { color: #eaeaea; margin-bottom: 4px; }
+.gf-canvas { width: 100%; margin-bottom: 10px; }
+.gf-canvas canvas { display: block; }
+.gf-scroll { overflow-x: auto; }
+.gf-table { width: 100%; table-layout: fixed; font-size: 13px; margin: 0 !important; border-collapse: collapse; }
+.gf-table th, .gf-table td { padding: 5px 6px !important; border: 0 !important; border-bottom: 1px solid #222 !important; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.gf-table th { color: #a3a3a3; font-weight: normal; }
+.gf-table th:nth-child(1) { width: 64%; }
+.gf-table th:nth-child(2) { width: 4em; }
+.gf-table td.gf-num { color: #b5e853; font-variant-numeric: tabular-nums; }
+.gf-bar { display: block; height: 10px; min-width: 1px; background: #b5e853; }
+.gf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.gf-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #a3a3a3; margin-bottom: 8px; }
+.gf-mark { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.gf-m1 { background: #b5e853; border-radius: 50%; }
+.gf-m2 { background: #6fb4ff; }
+.gf-m3 { border: 2px solid #b5e853; border-radius: 50%; }
+.gf-curve { width: 100%; }
+.gf-curve svg { display: block; }
+.gf-curve .gf-tick { fill: #a3a3a3; font-size: 12px; font-family: inherit; }
+.gf-curve .gf-light { fill: #eaeaea; }
+.gf-curve .gf-halo { paint-order: stroke; stroke: #0b0b0b; stroke-width: 5px; }
+.gf-hit { cursor: pointer; }
+.gf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.gf-card { border: 1px solid #333; border-radius: 3px; padding: 10px; }
+.gf-refs li { font-size: 14px; margin-bottom: 6px; overflow-wrap: anywhere; }

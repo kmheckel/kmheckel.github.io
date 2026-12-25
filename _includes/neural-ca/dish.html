@@ -1,0 +1,51 @@
+<figure class="nc nc-fig nc-wide" id="nc-dish" aria-label="A neural cellular automaton you can grow and damage">
+  <div class="nc-row" role="group" aria-label="Which rule to run">
+    <span class="nc-grp">
+    <span class="nc-lab">Rule</span>
+    <button type="button" class="nc-btn" data-kind="grow" aria-pressed="true">grow</button>
+    <button type="button" class="nc-btn" data-kind="persist" aria-pressed="false">persist</button>
+    <button type="button" class="nc-btn" data-kind="heal" aria-pressed="false">heal</button>
+    </span>
+    <span class="nc-grp">
+    <span class="nc-lab">Training run</span>
+    <button type="button" class="nc-btn" data-run="0" aria-pressed="true">1</button>
+    <button type="button" class="nc-btn" data-run="1" aria-pressed="false">2</button>
+    <button type="button" class="nc-btn" data-run="2" aria-pressed="false">3</button>
+    </span>
+  </div>
+  <div class="nc-stage">
+    <canvas class="nc-canvas nc-dish" width="640" height="480" role="img" aria-label="The dish: a grid of 64 by 48 cells. Drag to erase cells."></canvas>
+    <div class="nc-nums">
+      <div class="nc-num"><b data-out="t">0</b><span>steps</span></div>
+      <div class="nc-num"><b data-out="n">1</b><span>living cells</span></div>
+      <div class="nc-num"><b data-out="e">1.00</b><span>error (0 perfect, 1 as wrong as an empty dish)</span></div>
+      <p class="nc-say" data-out="say"></p>
+    </div>
+  </div>
+  <div class="nc-ctl">
+    <div class="nc-row">
+      <button type="button" class="nc-btn" data-act="play">Pause</button>
+      <button type="button" class="nc-btn" data-act="reset">Start again</button>
+      <button type="button" class="nc-btn" data-act="two">Two seeds</button>
+    <span class="nc-grp">
+      <span class="nc-lab">Speed</span>
+      <button type="button" class="nc-btn" data-speed="20" aria-pressed="true">1×</button>
+      <button type="button" class="nc-btn" data-speed="100" aria-pressed="false">5×</button>
+    </span>
+    </div>
+    <div class="nc-row">
+    <span class="nc-grp">
+      <span class="nc-lab">Damage</span>
+      <button type="button" class="nc-btn" data-cut="half">Cut in half</button>
+      <button type="button" class="nc-btn" data-cut="hole">Punch out the face</button>
+      <button type="button" class="nc-btn" data-cut="arm">Leave one arm</button>
+    </span>
+    <span class="nc-grp">
+      <span class="nc-lab">Finger</span>
+      <button type="button" class="nc-btn" data-tool="erase" aria-pressed="true">erases</button>
+      <button type="button" class="nc-btn" data-tool="plant" aria-pressed="false">plants a seed</button>
+    </span>
+    </div>
+  </div>
+  <figcaption>Every cell holds 12 numbers: the four you see (red, green, blue, opacity) and eight you don't. All cells follow the same small network, and on each step a random half of them update. <em>grow</em> was asked to look right at 40 to 64 steps, <em>persist</em> to look right whenever it is checked, <em>heal</em> to look right even after damage. Each was trained three times from different random starts.</figcaption>
+</figure>

@@ -1,0 +1,58 @@
+/* Step-size figures. Sits inside the hacker theme: black ground, monospace, green for float64. */
+.dh {
+  --dh-panel: #0b0b0b; --dh-line: #2a2a2a; --dh-ink: #eaeaea; --dh-dim: #a3a3a3;
+  --dh-green: #b5e853; --dh-long: #f08a4b; --dh-blue: #6fb1f5;
+  color-scheme: dark;
+}
+.dh * { box-sizing: border-box; min-width: 0; }
+.dh-fig { margin: 28px 0 32px; padding: 18px; background: var(--dh-panel); border: 1px solid var(--dh-line); border-radius: 4px; }
+.dh-fig > figcaption { color: var(--dh-dim); font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .dh-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .dh-fig { padding: 14px 10px; } }
+
+.dh-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.dh-slide + .dh-slide, button + .dh-slide { margin-left: 14px; }
+@media (max-width: 700px) { .dh-slide + .dh-slide, button + .dh-slide { margin-left: 0; } }
+.dh sup { font-size: 0.7em; line-height: 0; vertical-align: 0.45em; }
+.dh-lab { color: var(--dh-dim); font-size: 13px; margin-right: 4px; }
+.dh button {
+  font: inherit; font-size: 13px; color: var(--dh-ink); background: #141414;
+  border: 1px solid #333; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer;
+}
+.dh button:hover { border-color: #666; }
+.dh button[aria-pressed="true"] { background: var(--dh-green); border-color: var(--dh-green); color: #0b0b0b; }
+.dh button:focus-visible, .dh input:focus-visible, .dh summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dh-slide { flex: 1 1 260px; font-size: 13px; color: var(--dh-dim); }
+.dh-slide label { display: flex; justify-content: space-between; gap: 8px; }
+.dh-slide output { color: var(--dh-ink); text-align: right; }
+.dh-slide input { width: 100%; height: 28px; margin: 2px 0 0; accent-color: var(--dh-green); }
+
+.dh-plot { width: 100%; }
+.dh-plot canvas { display: block; width: 100%; }
+.dh-drag { touch-action: pan-y; cursor: grab; }
+.dh-drag:active { cursor: grabbing; }
+.dh-ptitle { font-size: 13px; color: var(--dh-ink); margin: 10px 0 4px; }
+
+.dh-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--dh-dim); margin: 6px 0 12px; }
+.dh-key span { display: inline-flex; align-items: center; gap: 7px; }
+.dh-key i { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--dh-green); }
+.dh-key .dh-k-exact { border-top: 2px dashed #fff; }
+.dh-key .dh-k-const { border-top: 2px solid #8a8a8a; }
+.dh-key .dh-k-mom { border-top: 3px dotted var(--dh-blue); }
+.dh-key .dh-k-amp { border-top: 2px dashed var(--dh-long); }
+
+.dh-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #333; }
+@media (max-width: 600px) { .dh-nums { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+.dh-num span { display: block; font-size: 13px; color: var(--dh-dim); line-height: 1.4; }
+.dh-num span:first-child { color: var(--dh-ink); }
+.dh-num b { display: block; font-size: 25px; line-height: 1.25; color: var(--dh-green); font-weight: normal; }
+.dh-say { font-size: 14px; color: var(--dh-ink); margin: 14px 0 0; min-height: 3em; }
+
+.dh-two { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .dh-two { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+.dh-eqn {
+  font-size: 18px; color: var(--dh-green); text-align: center; margin: 18px 0; padding: 12px;
+  border: 1px dashed #333; border-radius: 4px; overflow-x: auto;
+}
+.dh-eqn small { display: block; font-size: 13px; color: var(--dh-dim); margin-top: 6px; }

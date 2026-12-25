@@ -1,0 +1,40 @@
+<figure class="hs hs-fig hs-wide" id="hs-lead" aria-label="One machine, and a population of 400 like it">
+  <div class="hs-grid">
+    <div class="hs-one">
+      <h4 class="hs-h">Machine 1 of 400</h4>
+      <div class="hs-dials"></div>
+      <div class="hs-wirebox">
+        <div class="hs-wires" role="img" aria-label="The wiring of machine 1: a four by four grid of positive and negative weights"></div>
+        <p class="hs-one-note"></p>
+      </div>
+    </div>
+    <div class="hs-all">
+      <h4 class="hs-h">All 400: crises against age</h4>
+      <div class="hs-chart"></div>
+      <div class="hs-key"><span><i class="hs-line"></i><span class="hs-k-now">now</span></span><span class="hs-k-ghost" hidden><i class="hs-line hs-dash"></i>newborns, same noise and rule</span></div>
+    </div>
+  </div>
+  <div class="hs-stats">
+    <div><b class="hs-s-clock">0</b><span class="hs-s-clock-l">steps of age</span></div>
+    <div><b class="hs-s-rate">–</b><span>crises per 1,000 steps, latest stretch</span></div>
+    <div><b class="hs-s-half">–</b><span class="hs-s-half-l">steps until half the machines had a crisis</span></div>
+  </div>
+  <div class="hs-row">
+    <button type="button" class="hs-btn hs-play">Pause</button>
+    <button type="button" class="hs-btn hs-skip">Skip ahead</button>
+    <button type="button" class="hs-btn hs-restart">Start over</button>
+    <button type="button" class="hs-btn hs-new">New machines</button>
+  </div>
+  <div class="hs-row">
+    <span class="hs-rlabel">Do this to all 400</span>
+    <button type="button" class="hs-btn hs-act hs-reverse">Reverse unit 1</button>
+    <button type="button" class="hs-btn hs-act hs-noise">Double the noise</button>
+  </div>
+  <div class="hs-row" role="group" aria-label="Who gets rewired in a crisis">
+    <span class="hs-rlabel">In a crisis, rewire</span>
+    <button type="button" class="hs-btn hs-seg" data-blame="all" aria-pressed="true">everyone</button>
+    <button type="button" class="hs-btn hs-seg" data-blame="pain" aria-pressed="false">only the unit in pain</button>
+  </div>
+  <p class="hs-status" aria-live="polite"></p>
+  <figcaption>First panel: needles and wiring. A needle past its orange mark (45°) is a crisis: the wiring is redrawn blindly and the needles go back to the centre. Row i of the grid is what unit i receives from units 1 to 4; brighter means stronger. Second panel: how often the whole population has crises, on logarithmic axes. The clock speeds up as the machines age, so late in life the needles are only snapshots. Reversing or changing the noise starts a new count of steps, and a dashed line shows how the same 400 machines do as newborns under the current noise.</figcaption>
+</figure>

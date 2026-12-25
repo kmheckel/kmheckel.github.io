@@ -1,0 +1,16 @@
+<figure class="sb sb-fig" id="sb-plane" aria-label="When may one neuron be skipped?">
+  <div class="sb-two">
+    <div>
+      <canvas id="sb-pl" tabindex="0" role="img" aria-label="Map of one neuron's state. Synaptic drive runs across, voltage runs up. Arrow keys move the point."></canvas>
+      <div class="sb-row"><button type="button" class="sb-btn" data-add="26">+26 synapses</button><button type="button" class="sb-btn" data-add="100">+100</button><button type="button" class="sb-btn" data-add="162">+162</button><button type="button" class="sb-btn" data-add="-26">&minus;26 (inhibition)</button><button type="button" class="sb-btn" data-add="0">Rest</button></div>
+    </div>
+    <div>
+      <h4>What happens if nothing else arrives</h4>
+      <canvas id="sb-tr" role="img" aria-label="Voltage and drive over the next 60 milliseconds"></canvas>
+      <p class="sb-say" id="sb-plsay" aria-live="polite"></p>
+      <div class="sb-param"><label for="sb-gap"><span>New input arrives after</span><output id="sb-gap-o"></output></label><input type="range" id="sb-gap" min="1" max="60" value="35"></div>
+      <p class="sb-say" id="sb-jump"></p>
+    </div>
+  </div>
+  <figcaption>Tap or drag in the map to put a neuron anywhere. Left of the dashed line it can be skipped. Between the lines it is stepped, but it will fade without firing. Right of the solid curve it will fire. The path shows where it goes if no more spikes come.</figcaption>
+</figure>

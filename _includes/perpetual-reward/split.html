@@ -1,0 +1,15 @@
+<figure class="pm pm-fig pm-wide" id="pm-split">
+  <div class="pm-three">
+    <div><h4>The hint</h4><canvas id="pm-m0" role="img" aria-label="Arrows showing what the hint pays for each move"></canvas></div>
+    <div><h4>= safe part, γΦ(s′) − Φ(s)</h4><canvas id="pm-m1" role="img" aria-label="Arrows showing the safe part of the hint, over a height map of the potential"></canvas></div>
+    <div><h4>+ loop part</h4><canvas id="pm-m2" role="img" aria-label="Arrows showing the loop part of the hint"></canvas></div>
+  </div>
+  <p class="pm-note" id="pm-splitnote"></p>
+  <div class="pm-row" role="group" aria-label="Where the routes begin" id="pm-from">
+    <span class="pm-rlabel">Routes from</span>
+    <button type="button" class="pm-btn" data-from="start" aria-pressed="true">the start</button>
+    <button type="button" class="pm-btn" data-from="door" aria-pressed="false">the doorstep</button>
+  </div>
+  <div class="pm-scroll"><table class="pm-table" id="pm-routes"></table></div>
+  <figcaption>This figure follows the maze, hint and patience set above. In the maps each arrow is one possible move: green and filled if it is paid, orange and hollow if it is charged, larger for larger amounts. A lighter cell in the middle map has a higher Φ. In the table every number is a discounted total over the whole route, and ◀ marks the route the agent would pick of these four.</figcaption>
+</figure>

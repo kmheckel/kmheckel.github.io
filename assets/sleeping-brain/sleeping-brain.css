@@ -1,0 +1,68 @@
+/* Figures for "A sleeping brain is cheap to run". */
+.sb { --sb-line: #2a2a2a; --sb-ink: #eaeaea; --sb-dim: #a3a3a3; --sb-green: #b5e853; --sb-orange: #ffa94d; color-scheme: dark; }
+.sb * { box-sizing: border-box; min-width: 0; }
+.sb-fig { margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid var(--sb-line); border-radius: 4px; }
+.sb-fig > figcaption { color: var(--sb-dim); font-size: 13px; line-height: 1.5; margin-top: 12px; }
+.sb-fig canvas, .sb-fig svg { display: block; width: 100%; }
+@media (max-width: 560px) { .sb-fig { padding: 14px 12px; } }
+@media (min-width: 1160px) { .sb-wide { margin-left: -60px; margin-right: -60px; } }
+
+.sb-btn { font: inherit; font-size: 13px; color: var(--sb-ink); background: #141414; border: 1px solid #3a3a3a; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.sb-btn:hover { border-color: #777; }
+.sb-btn[aria-pressed="true"], .sb-main { background: var(--sb-green); border-color: var(--sb-green); color: #0b0b0b; }
+.sb-btn:disabled { color: #858585; background: #0e0e0e; border-color: #262626; cursor: not-allowed; }
+.sb-btn:disabled[aria-pressed="true"] { color: #0b0b0b; background: #7d9c42; border-color: #7d9c42; }
+.sb button:focus-visible, .sb input:focus-visible, .sb canvas:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sb-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.sb-row:first-child { margin-top: 0; }
+.sb-rlabel { color: var(--sb-dim); font-size: 13px; margin-right: 4px; }
+.sb-say { color: var(--sb-ink); font-size: 13px; line-height: 1.5; margin: 10px 0 0; }
+
+.sb-load { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 13px; color: var(--sb-dim); margin-bottom: 14px; }
+.sb-load span { flex: 1 1 240px; }
+.sb-load progress { flex: 1 1 100%; width: 100%; height: 8px; accent-color: var(--sb-green); }
+
+.sb-stage { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; }
+@media (max-width: 820px) { .sb-stage { grid-template-columns: minmax(0, 1fr); gap: 12px; } .sb-side { order: -1; } }
+.sb-nums { margin: 0; display: grid; gap: 14px; }
+.sb-nums div { margin: 0; padding-left: 10px; border-left: 4px solid; }
+.sb-nums dt { font-size: 13px; font-weight: normal; color: var(--sb-dim); }
+.sb-nums dd { margin: 0; font-size: 30px; line-height: 1.1; color: var(--sb-ink); font-variant-numeric: tabular-nums; }
+.sb-nums dd.sb-sub { font-size: 13px; color: var(--sb-dim); line-height: 1.4; }
+.sb-nums .sb-k-awake { border-color: var(--sb-orange); }
+.sb-nums .sb-k-awake dd:nth-of-type(1) { font-size: 40px; color: var(--sb-orange); }
+.sb-nums .sb-k-fired { border-color: var(--sb-green); }
+.sb-nums .sb-k-heard { border-color: #4f6d24; }
+#sb-spark { height: 84px; margin-top: 16px; }
+#sb-work { min-height: 4.6em; }
+@media (max-width: 820px) {
+  .sb-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sb-nums div { padding-left: 7px; }
+  .sb-nums dd, .sb-nums .sb-k-awake dd:nth-of-type(1) { font-size: 22px; }
+  #sb-spark { height: 56px; }
+}
+.sb-ctl { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #333; }
+.sb-ctl .sb-row > .sb-rlabel:first-child { flex: 0 0 11em; }
+@media (max-width: 560px) { .sb-ctl .sb-row > .sb-rlabel:first-child { flex-basis: 100%; } }
+#sb-cv { cursor: crosshair; }
+#sb-who { min-height: 3em; }
+
+.sb-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+@media (max-width: 760px) { .sb-two { grid-template-columns: minmax(0, 1fr); } }
+.sb-two h4 { font-size: 14px !important; color: var(--sb-ink) !important; text-shadow: none !important; margin: 0 0 8px !important; }
+#sb-pl { height: 340px; touch-action: none; cursor: crosshair; }
+#sb-tr { height: 170px; }
+#sb-plsay { min-height: 6em; }
+#sb-jump { min-height: 6em; }
+.sb-param { margin-top: 10px; font-size: 13px; color: var(--sb-dim); }
+.sb-param label { display: flex; justify-content: space-between; gap: 8px; }
+.sb-param output { color: var(--sb-ink); }
+.sb-param input { width: 100%; height: 28px; margin: 4px 0 0; accent-color: var(--sb-green); }
+#sb-chart text { font-family: inherit; font-size: 13px; }
+#sb-chart { overflow: visible; }
+
+.sb-eqn { font-size: 18px; color: var(--sb-green); text-align: center; margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; overflow-x: auto; }
+.sb-eqn small { display: block; font-size: 13px; color: var(--sb-dim); margin-top: 6px; }
+.sb-tab { overflow-x: auto; }
+.sb-tab table { font-size: 14px; }
+.sb-refs li { margin-bottom: 8px; font-size: 14px; overflow-wrap: anywhere; }
