@@ -1,0 +1,27 @@
+<figure class="tk tk-fig" id="tk-families" aria-label="Two families with and without selection">
+  <div class="tk-two">
+    <div>
+      <h4>In the XOR world</h4>
+      <canvas id="tk-fam" class="tk-cv" role="img" aria-label="Two drawings, A and B, replicating in one world"></canvas>
+      <div class="tk-param">
+        <label for="tk-fam-t"><span>Tick</span><output id="tk-fam-out">16</output></label>
+        <input type="range" id="tk-fam-t" min="0" max="32" value="16">
+      </div>
+      <div class="tk-edit">
+        <div id="tk-edit" class="tk-pix" role="group" aria-label="Drawing B, 7 by 7 cells"></div>
+        <p class="tk-say" id="tk-fsay" aria-live="polite"></p>
+      </div>
+    </div>
+    <div>
+      <h4>With 64 homes to compete for</h4>
+      <svg id="tk-comp" class="tk-comp" role="img" aria-label="Share of the mutant B over 200 generations in 200 runs"></svg>
+      <div class="tk-param">
+        <label for="tk-s"><span>B's chance of a home, relative to A's</span><output id="tk-s-out"></output></label>
+        <input type="range" id="tk-s" min="0.8" max="1.5" step="0.05" value="1.1">
+      </div>
+      <div class="tk-row"><button type="button" class="tk-btn" id="tk-seed">New seed</button><span class="tk-rlabel" id="tk-seed-n"></span></div>
+      <p class="tk-say" id="tk-ssay" aria-live="polite"></p>
+    </div>
+  </div>
+  <figcaption>First panel: A (solid green) and B (blue rings), a copy of A with one cell changed. A grey cross is a cell where both are on and cancel. Click the small grid to edit B. Second panel: a separate toy, not the XOR rule. Eight Bs and 56 As compete for 64 homes, each refilled at random every generation. Lines show B's share in 40 of the 200 runs.</figcaption>
+</figure>

@@ -1,0 +1,27 @@
+<figure class="mgc mgc-fig mgc-wide" id="mgc-pic" aria-label="A noisy picture repaired with the XOR rule">
+  <div class="mgc-noise">
+    <div><label for="mgc-q"><span>Chance that the noise flips a coin</span><output id="mgc-q-out" for="mgc-q"></output></label><input type="range" id="mgc-q" min="0" max="200" step="5" value="50"></div>
+    <button type="button" class="mgc-btn" id="mgc-noise">New noise</button>
+  </div>
+  <div class="mgc-pics">
+    <div><p>Sent</p><canvas id="mgc-sent" role="img" aria-label="The picture as sent: a made-up banded planet with rings"></canvas></div>
+    <div><p>Received</p><canvas id="mgc-raw" class="mgc-click" role="img" aria-label="The picture as received, speckled with wrong pixels"></canvas></div>
+    <div><p>After the XOR repair</p><canvas id="mgc-out" class="mgc-click" role="img" aria-label="The picture after repairing each block"></canvas></div>
+  </div>
+  <div class="mgc-metrics">
+    <div><span>Received</span><b id="mgc-p1"></b><span id="mgc-p1s"></span></div>
+    <div><span>After the repair</span><b id="mgc-p2"></b><span id="mgc-p2s"></span></div>
+    <div><span>Given up on</span><b id="mgc-p3"></b><span id="mgc-p3s"></span></div>
+  </div>
+  <div class="mgc-row" role="group" aria-label="Inspect a block">
+    <span class="mgc-h4" style="margin:0 4px 0 0">Show me a block with</span>
+    <button type="button" class="mgc-btn" data-flips="1">1 flip</button>
+    <button type="button" class="mgc-btn" data-flips="2">2 flips</button>
+    <button type="button" class="mgc-btn" data-flips="3">3 flips</button>
+    <button type="button" class="mgc-btn" data-flips="4">4 flips</button>
+    <button type="button" class="mgc-btn" data-flips="5">5 flips</button>
+  </div>
+  <div class="mgc-block" role="img"></div>
+  <p id="mgc-btxt" aria-live="polite"></p>
+  <figcaption>The planet is made up. Three pixels of sixteen greys make twelve bits, and each group of twelve travels as one losing position of 24 coins. An orange ring and a cross mark coins the noise flipped, which the repair does not get to see. Click a picture to inspect the block under your finger; the green box marks its three pixels.</figcaption>
+</figure>

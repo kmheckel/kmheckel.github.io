@@ -1,0 +1,17 @@
+<figure class="tk tk-fig" id="tk-routes" aria-label="Why mixed routes cancel">
+  <div class="tk-two">
+    <div>
+      <h4>Two ticks: count the routes</h4>
+      <div class="tk-rgrid-wrap"><div class="tk-rgrid" id="tk-rgrid" role="group" aria-label="Cells within two steps of the start. Each shows its number of routes."></div><svg id="tk-rsvg" aria-hidden="true"></svg></div>
+      <p class="tk-say" id="tk-rsay" aria-live="polite"></p>
+    </div>
+    <div>
+      <h4>Then double, and double again</h4>
+      <div class="tk-row" id="tk-doubles" role="group" aria-label="Tick"></div>
+      <svg id="tk-land" class="tk-land" role="img" aria-label="Where the copies land on the 64-wide world"></svg>
+      <label class="tk-check" for="tk-land-self"><input type="checkbox" id="tk-land-self"> count myself too</label>
+      <p class="tk-say" id="tk-lsay" aria-live="polite"></p>
+    </div>
+  </div>
+  <figcaption>First panel: one live cell in the middle, two ticks later. Each number is how many two-step routes lead there; choose a cell to see them. An odd number is lit. Second panel: the same live cell at the centre of a 64-wide world, at powers of two. Opposite edges are the same line, so spots that share a letter are one cell.</figcaption>
+</figure>

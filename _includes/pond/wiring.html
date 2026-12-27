@@ -1,0 +1,12 @@
+<figure class="pd pd-fig pd-wide" id="pd-wiring" aria-label="Wire cost of real and shuffled worm layouts">
+  <canvas id="pd-hist" role="img" aria-label="Histogram of wire cost for shuffled layouts, with the real layout far to the left"></canvas>
+  <p class="pd-note" id="pd-histread" aria-live="polite">Loading.</p>
+  <div class="pd-row">
+    <button type="button" class="pd-chip" id="pd-shuffle">Shuffle the bodies</button>
+    <button type="button" class="pd-chip" id="pd-swap">Swap to improve</button>
+    <button type="button" class="pd-chip" id="pd-reset">Real worm</button>
+  </div>
+  <canvas id="pd-body" role="img" aria-label="Neuron positions from nose to tail"></canvas>
+  <p class="pd-note">Each tick is a neuron, nose at the left. Its colour marks where it really lives.</p>
+  <figcaption>Cost is synapse count times distance squared, along the body only, for neurons to each other and to the body muscles. 1.0 is the average shuffle. The shuffles and swaps were computed in advance, because the page does not carry the wiring matrix.</figcaption>
+</figure>

@@ -1,0 +1,57 @@
+/* Homeostat figures. Same look as the other posts: black ground, monospace, green for weight. */
+.hs { --hs-line: #2a2a2a; --hs-ink: #eaeaea; --hs-dim: #a3a3a3; --hs-green: #b5e853; --hs-blue: #5ea6f5; --hs-orange: #ff8a4c; color-scheme: dark; }
+.hs *, .hs { box-sizing: border-box; min-width: 0; }
+.hs [hidden] { display: none !important; }
+.hs-fig { margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid var(--hs-line); border-radius: 4px; }
+.hs-fig > figcaption { color: var(--hs-dim); font-size: 13px; line-height: 1.5; margin-top: 12px; }
+@media (min-width: 1100px) { .hs-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .hs-fig { padding: 14px 12px; } }
+.hs-h { font-size: 14px !important; color: var(--hs-ink) !important; text-shadow: none !important; margin: 0 0 10px !important; }
+
+.hs-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; }
+@media (max-width: 800px) { .hs-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.hs-dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hs-dial { text-align: center; font-size: 13px; color: var(--hs-dim); }
+.hs-dial svg { display: block; width: 100%; height: auto; background: #111; border-radius: 3px; }
+.hs-dial .hs-needle { stroke: var(--hs-green); stroke-width: 3; stroke-linecap: round; }
+.hs-dial .hs-lim { stroke: var(--hs-orange); stroke-width: 2; stroke-dasharray: 3 4; }
+.hs-dial .hs-arc { fill: none; stroke: #4a4a4a; stroke-width: 1.5; }
+.hs-dial.hs-hurt { color: var(--hs-orange); }
+.hs-dial.hs-hurt .hs-needle { stroke: var(--hs-orange); }
+.hs-wirebox { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.hs-wires { display: grid; grid-template-columns: 20px repeat(4, 32px); gap: 2px; font-size: 13px; color: var(--hs-dim); }
+.hs-wires span { height: 30px; line-height: 30px; text-align: center; border-radius: 2px; }
+.hs-wires .hs-colh { height: 18px; line-height: 18px; }
+.hs-one-note { font-size: 13px; line-height: 1.5; color: var(--hs-dim); margin: 18px 0 0; }
+.hs-one-note b { color: var(--hs-ink); font-weight: normal; }
+
+.hs svg text { font-family: inherit; font-size: 12px; fill: var(--hs-dim); }
+.hs svg text.hs-t-ink { fill: var(--hs-ink); font-size: 13px; }
+.hs-chart svg, .hs-hists svg, .hs-panels svg { display: block; }
+.hs-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--hs-dim); margin-top: 6px; }
+.hs-line { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--hs-green); vertical-align: middle; margin-right: 8px; }
+.hs-line.hs-dash { border-top: 2px dashed #9a9a9a; }
+
+.hs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; padding: 14px 0; border-top: 1px dashed #333; border-bottom: 1px dashed #333; }
+.hs-stats b { display: block; font-size: 28px; line-height: 1.1; color: var(--hs-green); font-weight: normal; font-variant-numeric: tabular-nums; }
+.hs-stats span { display: block; font-size: 13px; line-height: 1.4; color: var(--hs-dim); }
+@media (max-width: 560px) { .hs-stats { gap: 10px; } .hs-stats b { font-size: 22px; } }
+
+.hs-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hs-row + .hs-row { margin-top: 8px; }
+.hs-rlabel { color: var(--hs-dim); font-size: 13px; margin-right: 4px; }
+.hs-btn { font: inherit; font-size: 13px; color: var(--hs-ink); background: #141414; border: 1px solid #3a3a3a; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.hs-btn:hover { border-color: #777; }
+.hs-btn:disabled { color: #777; cursor: default; border-color: #2a2a2a; }
+.hs-act { border-color: var(--hs-green); }
+.hs-btn[aria-pressed="true"] { background: var(--hs-green); border-color: var(--hs-green); color: #0b0b0b; }
+.hs button:focus-visible, .hs input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hs-status { font-size: 14px; line-height: 1.5; color: var(--hs-ink); margin: 12px 0 0; min-height: 3em; }
+.hs-slab { display: block; margin-top: 14px; }
+.hs-slab output { color: var(--hs-ink); }
+.hs-range { width: 100%; height: 32px; accent-color: var(--hs-green); }
+.hs-hists { margin-top: 6px; min-height: 330px; }
+.hs-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 14px; }
+@media (max-width: 700px) { .hs-panels { grid-template-columns: minmax(0, 1fr); } }
+.hs-eqn { font-size: 17px; color: #b5e853; text-align: center; margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; }
+.hs-eqn small { display: block; font-size: 13px; color: #a3a3a3; margin-top: 6px; }

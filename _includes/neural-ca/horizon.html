@@ -1,0 +1,14 @@
+<figure class="nc nc-fig nc-wide" id="nc-horizon" aria-label="Error of each rule from step 1 to step 5,000">
+  <canvas class="nc-canvas" height="340" role="img" aria-label="Line chart of error against step for nine trained rules"></canvas>
+  <div class="nc-key">
+    <span><i style="border-color:#ff8a5c;border-top-style:dotted"></i>grow</span>
+    <span><i style="border-color:#6fa8ff;border-top-style:dashed"></i>persist</span>
+    <span><i style="border-color:#b5e853"></i>heal</span>
+  </div>
+  <div class="nc-row nc-ctl">
+    <button type="button" class="nc-btn" data-act="live">Run all nine here with new random updates (a few minutes)</button>
+    <button type="button" class="nc-btn" data-act="orig" hidden>Back to the numbers in the text</button>
+  </div>
+  <p class="nc-read" data-out="read" aria-live="polite"></p>
+  <figcaption>Error of the visible picture, for three training runs of each rule. Both axes are logarithmic. The shaded band is where <em>grow</em> was graded in training. Everything to the right of it is new territory for that rule.</figcaption>
+</figure>

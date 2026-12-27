@@ -1,0 +1,76 @@
+/* Neural CA figures for the hacker theme (black ground, monospace, green).
+   Every class starts with nc-. */
+.nc {
+  --nc-panel: #0b0b0b;
+  --nc-line: #2a2a2a;
+  --nc-ink: #eaeaea;
+  --nc-dim: #a3a3a3;
+  --nc-green: #b5e853;
+  --nc-grow: #ff8a5c;
+  --nc-persist: #6fa8ff;
+  --nc-heal: #b5e853;
+  color-scheme: dark;
+}
+.nc *, .nc *::before, .nc *::after { box-sizing: border-box; min-width: 0; }
+.nc-fig {
+  margin: 28px 0 32px;
+  padding: 18px;
+  background: var(--nc-panel);
+  border: 1px solid var(--nc-line);
+  border-radius: 4px;
+}
+.nc-fig > figcaption { color: var(--nc-dim); font-size: 13px; line-height: 1.5; margin-top: 12px; }
+@media (min-width: 1100px) { .nc-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 520px) { .nc-fig { padding: 12px; margin-left: -4px; margin-right: -4px; } }
+
+.nc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nc-row + .nc-row { margin-top: 8px; }
+.nc-grp { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-right: 10px; }
+.nc-lab { color: var(--nc-dim); font-size: 13px; margin-right: 4px; }
+.nc-btn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--nc-ink);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 3px;
+  padding: 6px 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.nc-btn:hover { border-color: #666; }
+.nc-btn[aria-pressed="true"] { background: var(--nc-green); border-color: var(--nc-green); color: #0b0b0b; }
+.nc-btn:disabled { opacity: 0.45; cursor: default; }
+.nc button:focus-visible, .nc canvas:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.nc-stage { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; margin-top: 14px; }
+@media (max-width: 760px) { .nc-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+.nc-canvas { display: block; width: 100%; height: auto; border: 1px solid #333; border-radius: 3px; background: #000; }
+.nc-dish { touch-action: none; cursor: crosshair; }
+.nc-nums { display: grid; grid-template-columns: 1fr; gap: 12px; align-content: start; }
+@media (max-width: 760px) { .nc-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nc-nums .nc-say { grid-column: 1 / -1; } }
+.nc-num b { display: block; font-size: 28px; line-height: 1.1; font-weight: normal; color: var(--nc-green); font-variant-numeric: tabular-nums; }
+.nc-num span { display: block; font-size: 13px; line-height: 1.4; color: var(--nc-dim); }
+.nc-say { font-size: 13px; line-height: 1.5; color: var(--nc-ink); margin: 0; min-height: 4.5em; }
+.nc-ctl { margin-top: 14px; }
+.nc-sub { font-size: 13px; color: var(--nc-dim); margin: 14px 0 4px; line-height: 1.4; }
+
+.nc-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--nc-ink); margin: 10px 0 0; }
+.nc-key i { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 7px; }
+
+.nc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+@media (max-width: 620px) { .nc-two { grid-template-columns: minmax(0, 1fr); } }
+.nc-two h4 { font-size: 14px !important; color: var(--nc-ink) !important; text-shadow: none !important; margin: 0 0 8px !important; }
+.nc-hid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.nc-hid canvas { display: block; width: 100%; height: auto; background: #000; border: 1px solid #222; }
+.nc-read { font-size: 13px; color: var(--nc-dim); margin: 8px 0 0; }
+.nc-read b { color: var(--nc-green); font-weight: normal; }
+
+.nc-eqn {
+  font-size: 17px; color: var(--nc-green); text-align: center;
+  margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; overflow-x: auto;
+}
+.nc-eqn small { display: block; font-size: 13px; color: var(--nc-dim); margin-top: 6px; }
+.nc-tab { overflow-x: auto; }
+.nc-tab table { font-size: 14px; }
+.nc-tab td, .nc-tab th { font-variant-numeric: tabular-nums; }

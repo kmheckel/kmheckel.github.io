@@ -1,0 +1,88 @@
+/* Figures for "The universe that ends at tick 32". Black ground, monospace,
+   green for live cells, blue for the second family, orange for a selection. */
+.tk {
+  --tk-panel: #0b0b0b;
+  --tk-line: #2a2a2a;
+  --tk-ink: #eaeaea;
+  --tk-dim: #a3a3a3;
+  --tk-green: #b5e853;
+  --tk-blue: #5aa9ff;
+  --tk-orange: #ff9a4d;
+  color-scheme: dark;
+}
+.tk *, .tk { box-sizing: border-box; min-width: 0; }
+.tk-fig { margin: 28px 0 32px; padding: 18px; background: var(--tk-panel); border: 1px solid var(--tk-line); border-radius: 4px; }
+.tk-fig > figcaption { color: var(--tk-dim); font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .tk-fig { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .tk-fig { padding: 14px 12px; } }
+.tk h4 { font-size: 14px !important; color: var(--tk-ink) !important; text-shadow: none !important; margin: 0 0 12px !important; }
+
+.tk-btn {
+  font: inherit; font-size: 13px; color: var(--tk-ink); background: #141414;
+  border: 1px solid #333; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer;
+}
+.tk-btn:hover { border-color: #777; }
+.tk-btn[aria-pressed="true"], .tk-main { background: var(--tk-green); border-color: var(--tk-green); color: #0b0b0b; }
+.tk-main { min-width: 74px; }
+.tk button:focus-visible, .tk input:focus-visible, .tk canvas:focus-visible, .tk-chart:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+.tk-rlabel { color: var(--tk-dim); font-size: 13px; margin-right: 4px; }
+.tk-param { font-size: 13px; color: var(--tk-dim); }
+.tk-param label { display: flex; justify-content: space-between; gap: 8px; }
+.tk-param output { color: var(--tk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-param input { display: block; width: 100%; height: 28px; margin: 4px 0 0; accent-color: var(--tk-green); }
+.tk-check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--tk-ink); min-height: 36px; cursor: pointer; }
+.tk-check input { width: 18px; height: 18px; accent-color: var(--tk-green); }
+.tk-num { font: inherit; font-size: 13px; width: 10em; padding: 6px 8px; min-height: 36px; color: var(--tk-ink); background: #000; border: 1px solid #444; border-radius: 3px; }
+.tk-say { font-size: 13px; line-height: 1.5; color: var(--tk-ink); margin: 10px 0 0; }
+
+.tk-cv { display: block; width: 100%; aspect-ratio: 1; background: #000; image-rendering: pixelated; }
+.tk-draw { image-rendering: auto; cursor: crosshair; touch-action: none; border: 1px solid #333; }
+.tk-world-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.68fr); gap: 26px; }
+@media (max-width: 860px) { .tk-world-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+.tk-stage .tk-say { min-height: 3em; }
+.tk-side { display: flex; flex-direction: column; gap: 14px; }
+.tk-facts { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0; }
+.tk-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tk-facts dt { font-size: 13px; color: var(--tk-dim); font-weight: normal; font-style: normal; }
+.tk-facts dd { margin: 0; font-size: 18px; color: var(--tk-green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-facts dt::before, .tk-facts dd::before { content: none !important; }
+.tk-meter { height: 8px; background: #1c1c1c; border-radius: 4px; margin-top: -8px; }
+.tk-meter span { display: block; height: 100%; width: 100%; background: var(--tk-green); border-radius: 4px; }
+
+.tk-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px dashed #333; }
+.tk-frame { display: flex; flex-direction: column; justify-content: flex-start; font: inherit; padding: 0; background: none; border: 0; color: var(--tk-dim); font-size: 13px; text-align: left; cursor: pointer; line-height: 1.35; overflow-wrap: anywhere; }
+.tk-frame canvas { border: 1px solid #333; margin-bottom: 6px; }
+.tk-frame:hover canvas { border-color: #999; }
+.tk-frame[aria-pressed="true"] { color: var(--tk-green); }
+.tk-frame[aria-pressed="true"] canvas { border-color: var(--tk-green); }
+@media (max-width: 560px) { .tk-strip { gap: 6px; } .tk-frame { font-size: 12px; } }
+
+.tk-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; }
+@media (max-width: 760px) { .tk-two { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+
+.tk-rgrid-wrap { position: relative; max-width: 380px; aspect-ratio: 1; }
+.tk-rgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 100%; }
+.tk-cell { font: inherit; font-size: 17px; padding: 0; color: #8a8a8a; background: #151515; border: 1px solid #2c2c2c; border-radius: 3px; cursor: pointer; display: flex; align-items: flex-end; justify-content: flex-end; }
+.tk-cell span { padding: 4px 6px; line-height: 1; font-size: 15px; }
+.tk-cell.tk-on { background: var(--tk-green); color: #0b0b0b; font-weight: bold; }
+.tk-cell[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+#tk-rsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tk-land { display: block; width: 100%; max-width: 340px; margin: 14px 0 4px; }
+.tk svg text { font-family: inherit; }
+#tk-doubles .tk-btn { min-width: 40px; }
+
+.tk-chart { margin-top: 14px; cursor: pointer; touch-action: manipulation; }
+.tk-chart svg { display: block; width: 100%; }
+.tk-comp { display: block; width: 100%; margin-bottom: 12px; }
+#tk-fam { border: 1px solid #333; margin-bottom: 12px; }
+.tk-edit { display: flex; gap: 14px; align-items: flex-start; margin-top: 12px; }
+.tk-edit .tk-say { margin: 0; flex: 1; }
+.tk-pix { display: grid; grid-template-columns: repeat(7, 24px); gap: 2px; flex: none; }
+.tk-pix button { width: 24px; height: 24px; padding: 0; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; cursor: pointer; }
+.tk-pix button[aria-pressed="true"] { background: var(--tk-blue); border-color: var(--tk-blue); }
+.tk-pix button.tk-diff { outline: 2px solid var(--tk-orange); outline-offset: -1px; }
+
+.tk-eqn { font-size: 17px; color: var(--tk-green); text-align: center; margin: 18px 0; padding: 12px; border: 1px dashed #333; border-radius: 4px; }
+.tk-eqn small { display: block; font-size: 13px; color: var(--tk-dim); margin-top: 6px; }
+.tk-refs li { overflow-wrap: anywhere; }

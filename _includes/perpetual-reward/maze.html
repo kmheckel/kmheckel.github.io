@@ -1,0 +1,43 @@
+<figure class="pm pm-fig pm-wide" id="pm-maze">
+  <div class="pm-lead">
+    <div class="pm-stage">
+      <canvas id="pm-grid" role="img" tabindex="0" aria-label="A ten by ten maze. The agent starts at the top left and the goal is at the bottom right. Arrow keys move a cursor, Enter paints the cell under it."></canvas>
+      <div class="pm-row pm-under">
+        <button type="button" class="pm-btn" id="pm-play" aria-pressed="true">Pause</button>
+        <span class="pm-tally" id="pm-tally"></span>
+      </div>
+    </div>
+    <div class="pm-side">
+      <p class="pm-verdict" id="pm-verdict" aria-live="polite">Loading the maze…</p>
+      <div class="pm-group">
+        <button type="button" class="pm-btn pm-big" id="pm-fix" aria-pressed="false">Remove the curl</button>
+        <p class="pm-note" id="pm-fixnote"></p>
+        <button type="button" class="pm-btn" id="pm-refix" hidden>Repair again</button>
+      </div>
+      <div class="pm-group">
+        <div class="pm-param">
+          <label for="pm-b"><span>Hint size b (the goal pays 1)</span><output id="pm-b-out" for="pm-b"></output></label>
+          <input type="range" id="pm-b" min="0" max="11" step="1">
+        </div>
+        <button type="button" class="pm-btn" id="pm-rule" aria-pressed="true">+b per step closer</button>
+      </div>
+      <div class="pm-group">
+        <div class="pm-row" role="group" aria-label="Patience, the discount factor gamma" id="pm-gamma"><span class="pm-rlabel">Patience γ</span></div>
+      </div>
+      <div class="pm-group">
+        <div class="pm-row" role="group" aria-label="What a click on the maze paints">
+          <span class="pm-rlabel">Click paints</span>
+          <button type="button" class="pm-btn" data-paint="bonus" aria-pressed="true">+b tile</button>
+          <button type="button" class="pm-btn" data-paint="wall" aria-pressed="false">wall</button>
+          <button type="button" class="pm-btn" id="pm-clear">Clear tiles</button>
+        </div>
+        <div class="pm-row">
+          <button type="button" class="pm-btn" id="pm-reset">Same maze</button>
+          <button type="button" class="pm-btn" id="pm-open">Open room</button>
+          <button type="button" class="pm-btn" id="pm-new">New maze</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>S is the start, G the goal. Straight-line distance ignores walls. A painted tile pays +b every time the agent steps onto it. The best behaviour is worked out afresh by value iteration at every change. The green line is the agent's route; the thick orange dashes mark steps it will repeat for ever.</figcaption>
+</figure>

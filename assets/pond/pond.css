@@ -1,0 +1,22 @@
+/* pond: black ground, monospace; green for the fly and the real thing, blue for the worm and shuffles. */
+.pd { color-scheme: dark; }
+.pd *, figure.pd { box-sizing: border-box; min-width: 0; }
+.pd-fig { margin: 28px 0 32px; padding: 18px; background: #0b0b0b; border: 1px solid #2a2a2a; border-radius: 4px; }
+.pd-fig > figcaption { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+@media (min-width: 1100px) { .pd-wide { margin-left: -60px; margin-right: -60px; } }
+@media (max-width: 560px) { .pd-fig { padding: 14px 10px; } }
+.pd-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.pd-rlabel { color: #a3a3a3; font-size: 13px; min-width: 5.8em; }
+.pd-chip, .pd select { font: inherit; font-size: 13px; color: #eaeaea; background: #141414; border: 1px solid #444; border-radius: 3px; padding: 6px 10px; min-height: 36px; cursor: pointer; max-width: 100%; }
+.pd-chip:hover:not(:disabled) { border-color: #888; }
+.pd-chip[aria-pressed="true"] { background: #b5e853; border-color: #b5e853; color: #0b0b0b; }
+.pd-chip[aria-pressed="true"]::before { content: "✓ "; }
+.pd-chip:disabled { opacity: 0.5; cursor: default; }
+.pd button:focus-visible, .pd select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pd-note { color: #a3a3a3; font-size: 13px; line-height: 1.5; margin: 4px 0 10px; overflow-wrap: anywhere; }
+.pd-note b { color: #eaeaea; font-weight: normal; font-size: 16px; }
+.pd canvas { display: block; width: 100%; }
+.pd-scroll { overflow-x: auto; }
+.pd-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+.pd-table th, .pd-table td { padding: 5px 6px !important; border: 0 !important; border-bottom: 1px solid #333 !important; text-align: left; vertical-align: top; }
+.pd-refs li { font-size: 14px; margin-bottom: 6px; overflow-wrap: anywhere; }

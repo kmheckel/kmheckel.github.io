@@ -1,0 +1,21 @@
+<figure class="pc pc-fig pc-wide" id="pc-votes" aria-label="Inside one denoising step: which training hands each patch votes for">
+  <div class="pc-row" role="group" aria-label="Which dream to open"><span class="pc-dim">Open</span><span id="pc-v-presets" class="pc-row"></span></div>
+  <div class="pc-vgrid">
+    <div>
+      <h4 id="pc-v-title">Before this step</h4>
+      <canvas id="pc-v-main" tabindex="0" role="img" aria-label="The noisy image. Click a pixel, or use the arrow keys, to choose whose vote to inspect."></canvas>
+      <div class="pc-param">
+        <label for="pc-v-step"><span>Steps done</span><output id="pc-v-step-out" for="pc-v-step"></output></label>
+        <input type="range" id="pc-v-step" min="0" max="30" step="1">
+      </div>
+    </div>
+    <div>
+      <h4>Top votes for the boxed pixel</h4>
+      <div class="pc-voters" id="pc-voters"></div>
+      <p class="pc-summary" id="pc-v-sum" aria-live="polite"></p>
+    </div>
+  </div>
+  <h4>“Which finger am I?”</h4>
+  <div class="pc-ord" id="pc-ord"></div>
+  <figcaption>First panel: the image going into one denoising step, with the patch that the chosen pixel can see. Second panel: the training hands whose patch matches it best, and their share of the vote. Table: for each finger the dream ends up with, the share of the vote that goes to training hands in which that spot is the 1st, 2nd, … 5th finger, or not a finger at all. Choose a column heading to box that finger.</figcaption>
+</figure>

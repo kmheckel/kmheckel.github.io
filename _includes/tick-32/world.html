@@ -1,0 +1,36 @@
+<figure class="tk tk-fig" id="tk-world" aria-label="A wrap-around world you can draw on">
+  <div class="tk-world-grid">
+    <div class="tk-stage">
+      <canvas id="tk-cv" class="tk-cv tk-draw" tabindex="0" role="img" aria-label="The world. Drag to draw. With the keyboard, use the arrow keys to move and space to switch a cell."></canvas>
+      <p class="tk-say" id="tk-say" aria-live="polite"></p>
+    </div>
+    <div class="tk-side">
+      <div class="tk-row">
+        <button type="button" class="tk-btn tk-main" id="tk-play" aria-pressed="false">Play</button>
+        <button type="button" class="tk-btn" id="tk-back">−1</button>
+        <button type="button" class="tk-btn" id="tk-step">+1</button>
+        <button type="button" class="tk-btn" id="tk-rewind">Tick 0</button>
+      </div>
+      <div class="tk-param">
+        <label for="tk-scrub"><span>Scrub</span><output id="tk-scrub-out">0</output></label>
+        <input type="range" id="tk-scrub" min="0" max="64" value="0">
+      </div>
+      <dl class="tk-facts">
+        <div><dt>tick</dt><dd id="tk-tick">0</dd></div>
+        <div><dt>live cells</dt><dd id="tk-pop">0</dd></div>
+        <div><dt>bits of tick 0 left</dt><dd id="tk-mem">0</dd></div>
+      </dl>
+      <div class="tk-meter" aria-hidden="true"><span id="tk-meter"></span></div>
+      <div class="tk-row"><span class="tk-rlabel">Start with</span><span class="tk-row" id="tk-presets" role="group" aria-label="Starting drawing"></span></div>
+      <div class="tk-row"><span class="tk-rlabel">World side</span><span class="tk-row" id="tk-sizes" role="group" aria-label="World size"></span></div>
+      <label class="tk-check" for="tk-self"><input type="checkbox" id="tk-self"> count myself too</label>
+      <form class="tk-row" id="tk-jump">
+        <label class="tk-rlabel" for="tk-to">Jump to tick</label>
+        <input type="text" inputmode="numeric" id="tk-to" class="tk-num" value="536,870,911">
+        <button type="submit" class="tk-btn">Go</button>
+      </form>
+    </div>
+  </div>
+  <div class="tk-strip" id="tk-strip" role="group" aria-label="Key moments. Choose one to go there."></div>
+  <figcaption>Every cell becomes the XOR of its eight neighbours: on if an odd number of them are on. The left edge joins the right and the top joins the bottom. Drawing always makes a new tick 0. Play slows down at powers of two. The strip shows the same drawing at five moments; choose one to go there.</figcaption>
+</figure>

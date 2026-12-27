@@ -1,0 +1,30 @@
+<figure class="fi fi-fig fi-wide" id="fi-finder" aria-label="Find your own feeding circuit">
+  <div class="fi-row">
+    <button type="button" class="fi-chip fi-go" id="fi-find">Find a circuit</button>
+    <button type="button" class="fi-chip" id="fi-stop" disabled>Stop</button>
+    <span class="fi-note" id="fi-status" aria-live="polite">Loading the network…</span>
+  </div>
+  <div class="fi-row">
+    <span class="fi-rlabel">Set</span>
+    <button type="button" class="fi-chip" id="fi-all">Whole pool</button>
+    <button type="button" class="fi-chip" id="fi-none">Empty</button>
+    <button type="button" class="fi-chip" id="fi-random">Random 14</button>
+    <button type="button" class="fi-chip" id="fi-noR">Take out R</button>
+  </div>
+  <div class="fi-row">
+    <span class="fi-rlabel">Test</span>
+    <button type="button" class="fi-chip" id="fi-bitter" aria-pressed="false">Add bitter</button>
+    <button type="button" class="fi-chip" id="fi-fresh" aria-pressed="false">Fresh noise (seeds 4–6)</button>
+  </div>
+  <div class="fi-metrics">
+    <div class="fi-metric"><span class="fi-mname">Neurons allowed to speak</span><b id="fi-kept">–</b><span>of the pool, plus taste cells and MN9</span></div>
+    <div class="fi-metric"><span class="fi-mname">MN9 spikes in 1 s</span><b id="fi-score">–</b><span id="fi-pct">–</span></div>
+  </div>
+  <div class="fi-gridbox"><canvas id="fi-grid" tabindex="0" role="img" aria-label="The pool of neurons as a grid, busiest first. Arrow keys move, space or enter silences or restores a neuron."></canvas></div>
+  <p class="fi-note" id="fi-info" aria-live="polite">Tap a square to silence or restore that neuron.</p>
+  <div class="fi-key"><span><i class="fi-sw fi-exc"></i>excitatory</span><span><i class="fi-sw fi-inh"></i>inhibitory (bar)</span><span><i class="fi-sw fi-unk"></i>unknown sign (dot)</span><span><i class="fi-sw fi-gone"></i>dark: silenced</span><span>R: Roundup</span></div>
+  <h4>Answers so far</h4>
+  <div class="fi-row"><button type="button" class="fi-chip" id="fi-load">Add all 20 from the script</button><span class="fi-note" id="fi-stats"></span></div>
+  <div class="fi-found" id="fi-found"></div>
+  <figcaption>Everything here is simulated in your browser as you click. Each square is a neuron that spiked when the whole model brain tasted sugar, busiest first. A lit square may send spikes; a dark one is muted. Scores are the mean of three 1-second runs. In the list, each row is one circuit and each column one neuron, the most shared on the left; click a name to load that circuit.</figcaption>
+</figure>
