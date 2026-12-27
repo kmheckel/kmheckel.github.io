@@ -108,7 +108,7 @@ The usual story says this code brought home Voyager's colour pictures of Jupiter
 
 The extended Golay code did fly on both Voyagers, and it was in use at Jupiter and Saturn between 1979 and 1981 [[5]](#ref-5). But it protected the *other* data: readings from the non-imaging instruments. A 1984 JPL report draws the system with non-imaging data passing through a Golay coder, and images going around it, straight to a second code that covered everything, a convolutional code [[6]](#ref-6). Edward Posner, Lawrence Rauch and Boyd Madsen say the same in their 1990 review [[7]](#ref-7), as does a recent history of telemetry codes [[8]](#ref-8).
 
-The reason is good engineering. Golay coding sends two bits for every bit of data. Pictures made up about 95% of the traffic, and an uncompressed picture can live with one wrong bit in 200. The other data was allowed about one in 20,000 [[8]](#ref-8). So the few numbers that had to be right got the expensive protection. For Uranus and Neptune, Voyager 2 switched to a Reed–Solomon code with about 20% overhead instead of 100% [[5]](#ref-5). The errors became rare enough to compress the pictures before sending them [[7]](#ref-7).
+The reason is good engineering. Golay coding sends two bits for every bit of data. Pictures made up about 95% of the traffic, and an uncompressed picture can live with one wrong bit in 200. The other data was allowed about one in 20,000 [[8]](#ref-8). So the few numbers that had to be right got the expensive protection. For Uranus and Neptune, Voyager 2 switched to a Reed–Solomon code with about 15% overhead instead of 100% [[8]](#ref-8). The errors became rare enough to compress the pictures before sending them [[7]](#ref-7).
 
 So the figure above shows what the code can do, not what Voyager did with it.
 
@@ -133,7 +133,7 @@ The planet is a formula, not a photograph.
 
 <ol class="mgc mgc-refs">
 <li id="ref-1">E. R. Berlekamp, J. H. Conway, R. K. Guy. Winning Ways for Your Mathematical Plays. Academic Press, 1982. The coin-turning games are in chapter 14, "Turn and Turn About", which is in <a href="https://www.routledge.com/Winning-Ways-for-Your-Mathematical-Plays-Volume-3/Berlekamp-Conway-Guy/p/book/9781568811437">volume 3</a> of the second edition.</li>
-<li id="ref-2">J. H. Conway, N. J. A. Sloane. <a href="https://doi.org/10.1109/TIT.1986.1057187">Lexicographic codes: Error-correcting codes from game theory</a>. IEEE Transactions on Information Theory 32(3), 337–348, 1986. Section IV identifies the Hamming and Golay codes, and names Mogul and Moebius.</li>
+<li id="ref-2">J. H. Conway, N. J. A. Sloane. <a href="https://doi.org/10.1109/TIT.1986.1057187">Lexicographic codes: Error-correcting codes from game theory</a>. IEEE Transactions on Information Theory 32(3), 337–348, 1986. Section III-B identifies the Hamming and Golay codes, and names Mogul and Moebius.</li>
 <li id="ref-3">R. W. Hamming. <a href="https://ieeexplore.ieee.org/document/6772729">Error detecting and error correcting codes</a>. Bell System Technical Journal 29(2), 147–160, 1950.</li>
 <li id="ref-4">M. J. E. Golay. Notes on digital coding. Proceedings of the IRE 37, 657, 1949.</li>
 <li id="ref-5">R. Ludwig, J. Taylor. <a href="https://voyager.gsfc.nasa.gov/Library/DeepCommo_Chapter3--141029.pdf">Voyager Telecommunications</a>. Chapter 3 of Deep Space Communications, Jet Propulsion Laboratory.</li>

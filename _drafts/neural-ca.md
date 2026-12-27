@@ -75,7 +75,7 @@ The *heal* runs began from the finished *persist* rules and trained for 2,500 mo
 
 | | cut in half | face punched out | only one arm left |
 |---|---|---|---|
-| *just after the damage* | *0.50–0.51* | *0.28–0.29* | *0.90* |
+| *just after the damage* | *0.50–0.51* | *0.27–0.29* | *0.90* |
 | grow | 0.02, 0.02, 0.02 | 0.32, 0.34, 0.33 | 0.82, 0.89, 0.88 |
 | persist | 0.45, 0.34, 0.31 | 0.16, 0.13, 0.14 | 0.88, 0.87, 0.87 |
 | persist, trained longer | 0.45, 0.37, 0.35 | 0.16, 0.14, 0.14 | 0.89, 0.88, 0.88 |
@@ -95,7 +95,7 @@ One more experiment. Two starfish, grown identically for 100 steps. In the secon
 
 {% include neural-ca/inside.html %}
 
-They do not. In *heal* run 1 the error passes 1 within 50 steps, and the creature swells into a lumpy blob. All three *heal* runs end up between 0.7 and 1.4. *persist* takes the same treatment more calmly, at 0.10 to 0.22.
+They do not. In *heal* run 1 the error passes 1 within 50 steps, and the creature swells into a lumpy blob. Fifty steps after the shuffle, the three *heal* runs are between 0.7 and 1.4, and all three are still getting worse at step 200. *persist* takes the same treatment more calmly, at 0.10 to 0.22 after 50 steps.
 
 Setting the hidden numbers to *zero* is much gentler for *heal* in all three runs: 0.11, 0.35 and 0.07. Wrong messages do more harm than silence. My reading is that the hidden numbers tell a cell which part of the body it is in. *heal* has learned to act on that when something is missing, so false directions send it building in the wrong places. The scores fit that story, but they don't prove it.
 
@@ -114,7 +114,7 @@ The same goes for anything trained on a rollout. A score at the end of a traject
 - **One picture, one size.** One starfish on a 32 × 32 training grid, with three runs per rule. The paper's lizard healed well without damage training, and mine did not, so this depends on the target and on luck.
 - **The side matters.** The button removes the left half. With the right half removed, *grow* gets back only to between 0.09 and 0.20 after 50 steps. *persist* stays at 0.42 or more, and *heal* reaches 0.11 to 0.14.
 - **"Attractor" is loose here.** With random updates nothing sits exactly still, and some runs drift. Kvalsund and Stovold studied gecko models trained with the pool and with damage, using updates without randomness. They found cycles and near-cycles rather than fixed points, and large knocks could push a model into a second stable mode [[4]](#ref-4). The half starfish looks like a relative of that.
-- **Stability can be improved in other ways.** Stovold reports that giving each organism an identity channel makes growing patterns more stable [[5]](#ref-5). I did not try it.
+- **Stability can be improved in other ways.** Stovold reports that giving each organism an identity channel makes organisms grown close together more stable [[5]](#ref-5). I did not try it.
 - **Others have compared these recipes at a larger scale.** Zuo, Shi and Liu trained 30 models that all passed the same reconstruction test. At 4,096 steps, eight of their ten *grow* models had drifted off target, while every *persist* and *regenerate* model kept it, and damage recovery separated *persist* from *regenerate* [[7]](#ref-7). My smaller runs agree that damage separates the two, and that *grow* does not hold its target, but two of my three *persist* runs had drifted by step 5,000. Their main question, whether random updates matter in training or only when running, is one I did not test.
 - **Hidden numbers can be steered as well as scrambled.** Randazzo and colleagues nudged every cell's state on purpose, and could reshape a trained lizard. It recovered when they stopped [[6]](#ref-6).
 

@@ -10,8 +10,11 @@
 
    Numbers for the Loihi 2 paragraph (needs the raw tables, see sleeping-brain-pack.py; about 2 minutes):
      python3 sleeping-brain-pack.py FOLDER all.bin --min 1
-     node sleeping-brain.js --file all.bin --dump g1 [--stim sugarAll | sugarRight]
-     gcc -O3 -march=native -ffast-math -DREAL=float -o fly32 sleeping-brain.c -lm && ./fly32 g1 lazy 0 0 1 10000 5
+     node sleeping-brain.js --file all.bin --dump g1 [--stim sugarRight]
+     node sleeping-brain.js --dump g5
+     gcc -O3 -march=native -ffast-math -DREAL=float -o fly32 sleeping-brain.c -lm
+     ./fly32 g5 lazy 0 0 1 10000 5 && ./fly32 g1 lazy 0 0 1 10000 5
+   The post quotes each full-graph time as 20 ms (the table) times its ratio to the g5 left-side sugar time, run back to back.
    Browser timings: sleeping-brain-browser.js. The data is FlyWire (Dorkenwald et al. 2024, Schlegel et al. 2024), CC BY 4.0; sleeping-brain-pack.py says how it was packed. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os');

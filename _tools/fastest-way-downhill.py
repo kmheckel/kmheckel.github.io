@@ -79,6 +79,31 @@ def exact(steps):
     return x, e, f
 
 
+def beads(steps, x=X0):
+    """Float64 bead positions after each step."""
+    out = []
+    for h in steps:
+        x = [a - h * g for a, g in zip(x, grad(x))]
+        out.append(x)
+    return out
+
+
+def later_amplification(steps):
+    """Most the steps after step k can multiply an error, for each k."""
+    p, out = [1.0] * BEADS, []
+    for h in reversed(steps):
+        out.append(max(map(abs, p)))
+        p = [v * (1 - h * lam) for v, lam in zip(p, LAM)]
+    return out[::-1]
+
+
+def prediction_ratio(steps, end):
+    """The noise figure's predicted final error divided by its actual one."""
+    path = beads(steps)
+    worst = max(max(map(abs, x)) * a for x, a in zip(path, later_amplification(steps)))
+    return worst * 2 ** -53 / max(abs(a - b) for a, b in zip(path[-1], end))
+
+
 def closed_form(steps):
     total, n = 0.0, BEADS + 1
     for i, lam in enumerate(LAM, 1):
@@ -151,6 +176,24 @@ def main():
         r = [descend(shuffle(h, s))[-1] / t for s in range(1, 1001)]
         print(f'  seeds 1-1000, {n} steps: more than 1% off {sum(abs(v - 1) > .01 for v in r)}, '
               f'more than 1000x too high {sum(v > 1000 for v in r)}, worst loss {max(r) * t:.2g}')
+
+    print('\n== Other figures quoted for 64 steps')
+    mixed = [up[i] for i in interleave(64)]
+    print(f'  all equal, loss after 64 steps: {descend([2 / (L + M)] * 64)[-1]:.3g}')
+    print(f'  interleaved, loss after step 2: {descend(mixed)[2]:.3g}')
+    print(f'  interleaved, first step moved to the end, peak: {max(descend(mixed[1:] + mixed[:1])):,.0f}')
+    print(f'  interleaved starting with the longest step, peak: {max(descend([up[63 - i] for i in interleave(64)])):,.0f}')
+    amp = later_amplification(up)
+    print(f'  shortest first, largest later amplification: {max(amp):.3g} (from step {amp.index(max(amp)) + 1})')
+    size = [max(map(abs, x)) for x in beads(up[::-1])]
+    print(f'  longest first, largest bead: {max(size):.3g}, final bead: {size[-1]:.3g}')
+    for n in (64, 128):
+        h = chebyshev(n)
+        x, e, _ = exact(h)
+        end = [float(Fraction(v, 1 << e)) for v in x]
+        r = sorted(prediction_ratio(shuffle(h, s), end) for s in range(1, 1001))
+        print(f'  noise estimate over actual error, seeds 1-1000, {n} steps: median {(r[499] + r[500]) / 2:.2g}, '
+              f'99th percentile {r[989]:.2g}, largest {r[-1]:.2g}, smallest {r[0]:.2g}')
 
     print('\n== Steps needed to match 64 Chebyshev steps on the string')
     t = ref[2][-1] * 1.0001

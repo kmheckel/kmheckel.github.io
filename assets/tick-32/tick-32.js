@@ -69,7 +69,8 @@
       if (p === 0) return tick === 0 ? '' : 'Extinct. Every cell is off, and off is all it will ever be.';
       if (tick === 0) return 'Tick 0: your drawing. Press Play, or draw on it.';
       if (C.same(now, start)) return 'Tick ' + fmt(tick) + ': the first frame is back, cell for cell.';
-      if (C.twoPart(tick) === tick && tick < N / 2) return 'Tick ' + tick + ' is a power of two: ' + (self ? 'eight copies around the original' : 'eight copies') + ', each ' + plural(tick, 'cell') + ' from the start. Drawings wider than that overlap.';
+      var wide = Math.min(tick, N - 2 * tick);   // widest drawing whose copies stay apart, across the seam too
+      if (C.twoPart(tick) === tick && wide >= tick - 1) return 'Tick ' + tick + ' is a power of two: ' + (self ? 'eight copies around the original' : 'eight copies') + ', each ' + plural(tick, 'cell') + ' from the start. Drawings wider than ' + plural(wide, 'cell') + ' overlap.';
       if (!self && C.twoPart(N) === N && tick === N / 2 - 1) return 'Tick ' + tick + ': ' + fmt(p) + ' live cells, and one tick to go.';
       return 'Tick ' + fmt(tick) + ': ' + plural(p, 'live cell') + '.';
     }
@@ -367,7 +368,7 @@
       if (!nb) s = 'B is blank. Click some cells.';
       else if (C.population(g) === 0) s = 'Tick ' + T + ': both families are extinct.';
       else if (!diff) s = 'B is now the same as A. Exact copies in the world: ' + copies(g, A) + '.';
-      else { var ca = copies(g, A), cb = copies(g, B); s = 'Tick ' + T + '. Exact copies of A: ' + ca + '. Of B: ' + cb + (ca + cb ? '.' : '. They pass through each other and come out whole at tick ' + (T < 8 ? 8 : T < 16 ? 16 : 32) + (T < 16 ? '.' : ', where both vanish.')); }
+      else { var ca = copies(g, A), cb = copies(g, B); s = 'Tick ' + T + '. Exact copies of A: ' + ca + '. Of B: ' + cb + (ca + cb ? '.' : T > 24 ? '. No whole copies at this tick. Both families vanish at tick 32.' : '. They pass through each other and come out whole at tick ' + (T < 8 ? 8 : T < 16 ? 16 : 24) + '.'); }
       $('tk-fsay').textContent = s;
       $('tk-fam-out').textContent = T;
     }

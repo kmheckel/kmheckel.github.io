@@ -33,7 +33,7 @@ Worth trying:
 
 ## Why it refuses to go in
 
-Discounting means that a reward t steps away counts for γ<sup>t</sup> of its value. Stand the agent one step from the goal. Going in pays 1 + b, and then everything stops. Stepping back and forth pays b on every second step, for ever, which adds up to γb / (1 − γ²). Refusing wins as soon as
+Discounting means that the next step's reward counts in full, and a reward that comes t steps after that counts for γ<sup>t</sup> of its value. Stand the agent one step from the goal. Going in pays 1 + b, and then everything stops. Stepping back and forth pays b on every second step, for ever, which adds up to γb / (1 − γ²). Refusing wins as soon as
 
 <div class="pm pm-eqn">b &gt; (1 − γ²) / (γ² + γ − 1)<small>0.268 at γ = 0.9 · 0.114 at 0.95 · 0.0205 at 0.99 · 0.0020 at 0.999</small></div>
 
@@ -62,7 +62,7 @@ Most hints are not of this form, but every hint has a nearest one. Choose the he
 
 {% include perpetual-reward/split.html %}
 
-With the opening settings, look down the *Safe part* column: every route from the start collects 0.59. Walking to the goal earns 0.84 of prize (one, discounted over 18 steps) and 0.24 from the loop part. Shuttling at the doorstep earns no prize and 2.30 from the loop part. *Remove the curl* deletes that column. What remains is the prize plus a constant, so the agent takes a shortest route however large the hint was. It did so in all 40 mazes, for b from 0.01 to 1000.
+With the opening settings, look down the *Safe part* column: every route from the start collects 0.59. Walking to the goal earns 0.84 of prize (one, paid on the 18th step, so discounted 17 times) and 0.24 from the loop part. Shuttling at the doorstep earns no prize and 2.30 from the loop part. *Remove the curl* deletes that column. What remains is the prize plus a constant, so the agent takes a shortest route however large the hint was. It did so in all 40 mazes, for b from 0.01 to 1000.
 
 "+b for closer, nothing for away" is the same as "+b/2 for closer, −b/2 for away", which is a slope, plus "b/2 for any step at all", which is a wage. The wage is the trouble, because retiring ends it. To make a wage w safe, you would have to pay all the future wages, w / (1 − γ), as a lump sum on arrival. Here that is 2.5, more than the prize itself. The original hint skipped the pension, so the agent declined to retire.
 
@@ -102,7 +102,7 @@ What I would carry over to AI safety is a question rather than a method. When a 
 
 ## How the numbers were made
 
-Everything in the figures is computed in your browser by [`perpetual-reward-core.js`](https://github.com/kmheckel/kmheckel.github.io/blob/main/assets/perpetual-reward/perpetual-reward-core.js): value iteration for the planner, least squares for the split, and Q-learning for the race. The opening maze is seed 7. The 40 mazes are seeds 1 to 40, each with a quarter of its cells walled, redrawn until the goal can be reached.
+Everything in the figures is computed in your browser by [`perpetual-reward-core.js`](https://github.com/kmheckel/kmheckel.github.io/blob/main/assets/perpetual-reward/perpetual-reward-core.js): value iteration for the planner, least squares for the split, and Q-learning for the race. The opening maze is seed 7. The 40 mazes are seeds 1 to 40. Each cell other than the start and goal is walled with probability one quarter, and a maze is redrawn until the goal can be reached.
 
 A second program, [`_tools/perpetual-reward.py`](https://github.com/kmheckel/kmheckel.github.io/blob/main/_tools/perpetual-reward.py), reproduces every number in the text in about half a minute. It shares only the random number generator. It plans by policy iteration, solves the least squares with NumPy, and has its own Q-learner. Every count and median that both compute agrees exactly.
 

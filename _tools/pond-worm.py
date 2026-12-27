@@ -91,6 +91,9 @@ for sex in SHEETS:
     cr = defaultdict(lambda: [0, 0])
     for a, b, w in ED:
         cr[a][0 if side(a) != side(b) else 1] += w
+    for k in EXC:
+        v = np.sum([v for a, v in cr.items() if cls(a) == k], axis=0)
+        print('   %s: to the D cell of the opposite side %.3f' % (k, v[0] / v.sum()))
     cells = [[int(v[0]), int(v[1])] for v in cr.values() if sum(v) >= 5]
     A = np.array(cells)
     OUTJ['cross'][sex] = {'cells': cells, 'share': float(opp), 'null': float(np.mean(null)),
@@ -105,8 +108,8 @@ for sex in SHEETS:
             if b in targets and not cls(a) and a in info:
                 t[a][key[b]] += w
         return t
-    def stat(t):
-        v = np.array([x for x in t.values() if sum(x) >= 5])
+    def stat(t, least=5):                       # least = fewest contacts for a premotor cell to count
+        v = np.array([x for x in t.values() if sum(x) >= least])
         return v[(v.max(1) / v.sum(1)) >= .9].sum() / v.sum()
     for tag, key in (('dv', {n: side(n) for n in exc}),
                      ('ab', {n: int(n[1] == 'B') for n in exc if n[:2] != 'AS'})):   # 0 = A (backward), 1 = B (forward)
@@ -118,6 +121,8 @@ for sex in SHEETS:
             v = [x for x in t.values() if sum(x) >= 5]
             print('premotor %s %-13s share from cells >=90%% one way %.3f; labels shuffled %.3f +- %.3f; cells %d, weight %d'
                   % (tag, kind, stat(t), np.mean(nl), np.std(nl), len(v), np.sum(v)))
+            if tag == 'dv' and kind == 'chemical':
+                print('    counting cells with even a single contact: %.3f' % stat(t, 1))
             if kind == 'chemical':
                 OUTJ[tag][sex] = {'cells': [[int(x), int(y)] for x, y in v],
                                   'names': [a for a, x in t.items() if sum(x) >= 5],

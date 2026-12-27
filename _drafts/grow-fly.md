@@ -36,7 +36,7 @@ Worth trying, after loading the table (the numbers are what you will see):
 
 ## What is in the table
 
-Every neuron in the FlyWire brain has an annotated type, such as a particular kind of taste cell or a particular premotor neuron [[6]](#ref-6). There are 8,567 types here, and more than half of them have at most two cells.
+Almost every neuron in the FlyWire brain has an annotated type, such as a particular kind of taste cell or a particular premotor neuron [[6]](#ref-6). The 1,578 without one are grouped by broad class and sign. With those groups there are 8,567 types, and more than half of them have at most two cells.
 
 A **rule** is a triple: sending type, receiving type, and whether the connection stays on its side of the brain or crosses over. For each rule I store two numbers: the fraction of possible pairs that are connected, and the mean synapse count of a connected pair, each rounded to about ±20%. The table also says how many cells of each type to make on each side, and whether the type excites or inhibits.
 
@@ -80,7 +80,7 @@ A second whole fly nervous system was published recently, from a male, with many
 
 {% include grow-fly/sexes.html %}
 
-The female's rules grow a male brain that feeds. Over twenty flies the median was 158 spikes (range 90 to 224), and all twenty reached half of the real male's response. The other direction is much weaker. His rules on her neurons give 49 to 81 spikes in five flies, and set off about 4,700 neurons where her real brain fires 425. His rules on his own neurons are just as loud, so this is something about the male table and not about the swap. The two connectomes come from different imaging and reconstruction pipelines and the male data holds far more synapses: in the central brain, a typical male neuron receives about four times as many as a female one (median 310 against 72). I did not rescale for that, so I would not read the lopsidedness as biology.
+The female's rules grow a male brain that feeds. Over twenty flies the median was 158 spikes (range 90 to 224), and all twenty reached half of the real male's response. The other direction is much weaker. His rules on her neurons give 49 to 81 spikes in five flies, and set off about 4,800 neurons where her real brain fires 425. His rules on his own neurons are just as loud, so this is something about the male table and not about the swap. The two connectomes come from different imaging and reconstruction pipelines and the male data holds far more synapses: a typical intrinsic neuron of the male's central brain receives about 2.6 times as many synapses as a female one (median 426 against 161, counting connections of five or more). I did not rescale for that, so I would not read the lopsidedness as biology.
 
 ## Where the differences between flies come from
 

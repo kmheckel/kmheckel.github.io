@@ -24,7 +24,7 @@ After one second of sugar, about 950 neurons have fired and about 24,000 have re
 
 Worth trying, after loading the brain:
 
-- **Step: everyone.** The spikes do not change. The work counter starts climbing by 1.4 billion per fly second instead of under 4 million.
+- **Step: everyone.** The spikes do not change. The time to compute one fly second, shown under the trace, goes up many times over.
 - **Input: bitter, then Start over.** Only about 18 neurons are awake on average, and 55 ever fire in the first second. *Something looming* is about 135 awake.
 - **Input: sugar, wait a moment, then nothing.** The input stops and the activity does not. A few hundred neurons stay awake.
 - **Wiring: shuffled.** Every neuron keeps its number of connections, but they now go to random targets. The brain gets *quieter*. In the first second about 50 neurons are awake on average and about 160 fire.
@@ -106,7 +106,7 @@ One simulated second of sugar, one processor core. The machine is a shared virtu
 
 All of the skipping versions run faster than the fly, the native one about fifty times faster. The last row is a rough stand-in for a phone, run on the page's main thread; I have not timed a real one. The live counter in the first figure reads higher than the table because it computes a few milliseconds at a time between drawing.
 
-Sandia researchers ran the same model on 12 of Intel's Loihi 2 neuromorphic chips and reported 54 ms per simulated second for their sugar experiment [[7]](#ref-7). On the full graph of 15 million connections, my one core took 33 to 66 ms, depending on which set of sugar neurons I drove, so one of my settings was slower than the chips. This is a loose comparison. I rebuilt their workload from the description in the paper, their neuron model and input handling differ from mine in details, and I measured no energy, which is much of the point of that hardware. I read it as a reminder to check the plain CPU baseline, using the sparsity, before concluding that a problem needs special silicon.
+Sandia researchers ran the same model on 12 of Intel's Loihi 2 neuromorphic chips and reported 54 ms per simulated second for their sugar experiment [[7]](#ref-7). I also ran the full graph of 15 million connections on one core, with the page's two sets of 21 sugar neurons, left and right. I timed it back to back with the smaller graph and the same program, then scaled by the ratio so that the left-side run on the smaller graph counts as the 20 ms in the table. Scaled this way, the left-side run on the full graph takes about 40 ms, a little less than the chips. The loud right-side run takes about 800 ms, which is about fifteen times slower than the chips. This is a loose comparison. I rebuilt their workload from the description in the paper, their neuron model and input handling differ from mine in details, and I measured no energy, which is much of the point of that hardware. For a quiet input like the left-side one, I read it as a reminder to check the plain CPU baseline, using the sparsity, before concluding that a problem needs special silicon.
 
 ## Where this stops
 
@@ -124,8 +124,8 @@ Sandia researchers ran the same model on 12 of Intel's Loihi 2 neuromorphic chip
 </div>
 
 - Under the last two rules the activity dies out after the input stops. Under mine it carries on. That qualitative behaviour is not something to trust.
-- **Which neurons you call "sugar" matters.** I used the 21 left-side sugar/water neurons with the most output synapses; 19 are predicted cholinergic and 2 are unlabelled. The matching right-side set gives 1,692 awake and 6,043 firing, still only 1.2% of the brain.
-- **Dropping weak connections is not harmless.** The download keeps pairs with five or more synapses: 2.7 million of 15 million connections and 34 million of 54 million synapses. On the full graph the left-side run is similar (361 awake), but the right-side run is far quieter (196 awake, not 1,692).
+- **Which neurons you call "sugar" matters.** I used the 21 left-side sugar/water neurons with the most output synapses; 19 are predicted cholinergic and 2 are unlabelled. The matching right-side set gives 1,692 awake and 6,043 firing, still only 1.2% of the brain. That number swings a lot with the random seed: seeds 1 to 5 give 809 to 3,486 awake.
+- **Dropping weak connections is not harmless.** The download keeps pairs with five or more synapses: 2.7 million of 15 million connections and 34 million of 54 million synapses. On the full graph the left-side run is similar (341 awake with the same 21 neurons), but the right-side run is much louder (3,922 awake, not 1,692). The right side is also touchy: swapping two of its 21 neurons brings the full-graph run down to 196.
 - **No spontaneous activity, no plasticity, no neuromodulators, no body.** All neurons are identical. It is a model of signal flow through wiring, and its cheapness is partly a sign of what it leaves out.
 - **Exact means exact for this discretisation.** In double precision the skipping and dense engines give the same spike lists. In single precision the two can differ, because rounding differs between a long jump and many small steps.
 - The argument needs a neuron whose state can only decay when left alone. A neuron with a constant bias current, pacemaker dynamics or a noise term inside every step would need a different test, or no test.

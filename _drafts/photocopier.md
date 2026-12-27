@@ -59,7 +59,7 @@ Neighbouring pixels see almost the same patch, so they mostly agree. Pixels far 
 
 {% include photocopier/votes.html %}
 
-Drag to the last step and read the table. Fingers 1 and 6 are certain: 100% of their votes say “1st” and “5th”. Their patches reach an end of the palm. Finger 4 gives 34% to “3rd” and 66% to “4th”. Finger 5 gives 54% to “3rd” and 46% to “4th”. Read off the top vote for each finger and you get 1st, 2nd, 3rd, 4th, 3rd, 5th. The count has slipped back by one in the middle, and no pixel can see enough to object. Locally there is nothing to object to, because every one of those voters agrees that there is a finger here.
+Drag to the last step and read the table. Fingers 1, 2 and 6 are certain: 100% of their votes say “1st”, “2nd” and “5th”. Fingers 1 and 6 have patches that reach an end of the palm, and finger 2 is just as sure. Finger 4 gives 34% to “3rd” and 66% to “4th”. Finger 5 gives 54% to “3rd” and 46% to “4th”. Read off the top vote for each finger and you get 1st, 2nd, 3rd, 4th, 3rd, 5th. The count has slipped back by one in the middle, and no pixel can see enough to object. Locally there is nothing to object to, because every one of those voters agrees that there is a finger here.
 
 Then open *A copy, whole image*, which starts from the same noise. After 5 steps the lead belongs to hand #78, with 22% of the vote. After 8 steps it has 94%. The table ends as a clean diagonal, 1st to 5th.
 
@@ -71,15 +71,15 @@ So a six-fingered hand need not contain any local mistake. Here is an example yo
 B     <b>.....##...##...##...##...##.</b> 5
 fake  <u>##...##...##...##...##...##.</u> 6</pre>
 
-A and B are identical for 23 pixels in the middle. They disagree only about which finger is which. Slide a window along the fake: any window up to 24 pixels wide also appears, at the same place, in A or in B. You need one 25 pixels wide to catch it.
+A and B are identical for 23 pixels in the middle. They disagree only about which finger is which. Slide a window along the fake: any window up to 24 pixels wide also appears, at the same place, in A or in B. On this row alone, you need one 25 pixels wide to catch it.
 
-How many such fakes are there? For one row of 28 pixels, we can count every one. This time the training set is not 200 hands but every hand the recipe can make, which gives 891 different knuckle rows.
+How many such fakes are there? For one row of 28 pixels, we can count every one. This time the training set is not 200 hands but every hand the recipe can make, which gives 891 different knuckle rows. This count looks at the knuckle row alone, with windows one pixel tall. The square patches above also see where the palm ends, which catches the fakes sooner: from 19 pixels only real hands are left, instead of 25.
 
 {% include photocopier/count.html %}
 
-With a 7-pixel window, 6,340 rows pass every local check, and only 891 of them are real. Widening the window to 15 pixels removes just 319 fakes. Then the count falls quickly, and at 25 pixels only the real hands are left. The hands themselves are 14 to 22 pixels wide.
+With a 7-pixel window, 6,340 rows pass every local check, and only 891 of them are real. Widening the window to 15 pixels removes just 319 fakes. Then the count falls quickly, and at 25 pixels only the real hands are left.
 
-So more training data would not fix the count. Here the training set is already complete. The number of fingers is not written in any patch.
+So more training data would not fix the count. Here the training set is already complete. The number of fingers is not written in any small patch.
 
 The count explains why wrong hands are available, not how often each one is drawn. Seven-fingered rows are the most common fakes, yet the sampler drew sevens only 5% of the time at 7 × 7. The sampler is also looser than the strict rule. With 200 training hands, 73.5% of the dreamed knuckle rows pass it at that width.
 

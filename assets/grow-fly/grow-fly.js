@@ -113,7 +113,7 @@
       busy = true;
       var what = describe();
       status.textContent = (gain ? 'Reading the genes, growing fly ' : 'Growing fly ') + seed + ' and simulating 1 s…';
-      call({ cmd: 'run', size: SIZES[+slider.value], seed: seed, taste: taste, silence: pressed(silence), scramble: pressed(scramble), side: side, raster: true, compare: true, gain: gain || undefined, sigma: pressed(nodice) ? 0 : undefined }, function (m) {
+      call({ cmd: 'run', size: gain ? 100000 : SIZES[+slider.value], seed: seed, taste: taste, silence: pressed(silence), scramble: pressed(scramble), side: side, raster: true, compare: true, gain: gain || undefined, sigma: pressed(nodice) ? 0 : undefined }, function (m) {
         busy = false;
         if (m.error) { status.textContent = 'That run failed (' + m.error + ').'; return; }
         shown = m; draw(); readouts(m);
@@ -330,7 +330,7 @@
         note: 'MN9 with sugar + bitter, as a share of the same fly\'s sugar response. The real brain gives 0. A veto holds at 25% or less.' },
       other: { max: 280, ticks: [0, 50, 100, 150, 200, 250], line: null, unit: '',
         count: function (v) { return 'max ' + Math.max.apply(null, v); },
-        note: 'MN9 spikes when 64 other sensory cells are stimulated instead, worst of three sets. The real brain gives at most ' + D.real.other + '.' }
+        note: 'MN9 spikes when 64 other sensory cells are stimulated instead, worst of three sets. The real brain, on the same three sets, gives at most ' + D.real.other + '.' }
     };
     function draw() {
       var m = M[metric], W = Math.max(280, host.clientWidth), L = 10, Rt = 14, rowH = 52, top = 6;

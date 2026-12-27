@@ -8,7 +8,7 @@ Get these four files (216 MB) and put them in one folder:
       fafb_connections.csv.gz  fafb_classification.csv.gz
       fafb_cell_types.csv.gz   fafb_neurotransmitter_types.csv.gz
 Run:  python3 sleeping-brain-pack.py FOLDER OUT.bin [--min 5]      (needs numpy, pandas; about 1 minute)
-      --min 1 keeps every connection (about 28 MB). Use it for the comparison with the Loihi 2 paper.
+      --min 1 keeps every connection (about 22 MB). Use it for the comparison with the Loihi 2 paper.
 
 What it does
   1. Adds up synapses over neuropils for each ordered pair, and keeps pairs with at least --min synapses.
@@ -41,6 +41,8 @@ key, inv = np.unique(key, return_inverse=True)
 syn = np.bincount(inv, weights=E.syn_count.to_numpy()).astype(np.int64)
 total = len(key)
 keep = syn >= least
+five = syn >= 5
+rank_out = np.bincount(key[five] // n, weights=syn[five], minlength=n)  # ranks the sugar neurons, so --min does not change them
 pre, post, syn = key[keep] // n, key[keep] % n, syn[keep]
 
 raw = N.nt_type.map({'GABA': -1, 'GLUT': -1, '': 0}).fillna(1).to_numpy().astype(int)
@@ -60,7 +62,7 @@ syn_out = np.bincount(pre, weights=syn, minlength=n)
 
 def pick(mask, k=None):
     i = np.where(mask)[0]
-    if k: i = np.sort(i[np.argsort(-syn_out[i], kind='stable')][:k])
+    if k: i = np.sort(i[np.argsort(-rank_out[i], kind='stable')][:k])
     return i.tolist()
 taste = lambda s, side: (N.sub_class == s) & (N.side == side)
 stim = {

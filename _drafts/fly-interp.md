@@ -28,7 +28,7 @@ Things worth trying:
 - **Take out R** from circuit #1. R marks the two Roundup cells. MN9 falls from 113 to 30.
 - **Add bitter** to circuit #1. It still gives 86, although the whole brain all but stops. The reason comes further down.
 - **In the weight figure**, slide to 0.95: circuit #1 drops to 46 while the whole brain gives 132.
-- **In the whole-brain figure**, delete your circuit and run: 0 spikes for circuit #1. Then try bitter (1 spike), and bitter with the CB0219 pair muted (127).
+- **In the whole-brain figure**, delete your circuit and run: 0 spikes for circuit #1. Then switch "Delete it" off and try bitter (1 spike), and bitter with the CB0219 pair muted (127).
 
 The model is not mine. Philip Shiu and colleagues built it from the FlyWire wiring diagram and showed that it predicts real feeding and grooming behaviour in several tests [[1]](#ref-1). The wiring is FlyWire's [[2]](#ref-2) [[3]](#ref-3). Nor is the idea that a behaviour can have many sufficient circuits. Méloux and colleagues showed it exhaustively in tiny neural networks [[5]](#ref-5), and ApproxBrain put it for fly connectomes, on a walking circuit, as "sufficiency is set-valued" [[6]](#ref-6). What I add is a version of this for sugar feeding that you can poke, the comparison with deletion, and a check of how the answers survive a change of settings.
 
@@ -45,7 +45,7 @@ Every neuron is a leaky integrator that spikes when it gets 7 mV above rest. A c
 The search shuffles the 359 neurons, then tries to mute them in blocks, then in smaller blocks, then one by one. The shuffle order is the only thing that changes between runs. I ran it twenty times.
 
 - The circuits have 12 to 20 neurons, and all twenty are different.
-- Two of them share about a third of their members (median Jaccard overlap 0.32).
+- Two of them typically share about half their members (median Jaccard overlap, shared over combined, 0.32).
 - Together they use 51 neurons. Only two are in all twenty: the left and right cells of one type, CB0553.
 - On noise the search never saw, a circuit alone gives a median of 76% of the whole brain's spikes (64% to 83%).
 
@@ -105,7 +105,7 @@ Three habits seem worth keeping. Run the search many times and report the spread
 
 - **No real-fly data.** Everything above is about a model. Nothing here shows that a fly would feed with only these cells.
 - **The model is bare.** Point neurons, no gap junctions, no neuromodulators, no background activity, one weight for every synapse.
-- **Another fly leans on Roundup less.** I ran the same model on the male connectome [[11]](#ref-11), stimulating the 45 right-side cells matched to the female's sugar type. Its neurons receive about four times as many synapses as FlyWire's (median 310 against 72 in the central brain), so the weight tuned on FlyWire drives it far too hard: thousands of neurons fire. At 0.6 times the weight it is about as active as the female brain (about 450 neurons fire in a second). MN9 then gives 81 spikes (mean of three seeds), and silencing the Roundup pair leaves 54% of that, against 15% here. At 0.5 and 0.8 times the weight it leaves 41% and 53%. So Roundup's place in every circuit is a fact about this brain, not necessarily about flies.
+- **Another fly leans on Roundup less.** I ran the same model on the male connectome [[11]](#ref-11), stimulating the 45 right-side cells matched to the female's sugar type. Its neurons receive about 2.6 times as many synapses as FlyWire's (in pairs of 5 or more, median 426 against 161 for central-brain neurons), so the weight tuned on FlyWire drives it far too hard: thousands of neurons fire. At 0.6 times the weight it is about as active as the female brain (about 450 neurons fire in a second). MN9 then gives 81 spikes (mean of three seeds), and silencing the Roundup pair leaves 54% of that, against 15% here. At 0.5 and 0.8 times the weight it leaves 41% and 53%. So Roundup's place in every circuit is a fact about this brain, not necessarily about flies.
 - **One behaviour.** One stimulus, one rate (150 Hz), one readout. The stimulus is every right-side cell that FlyWire labels sugar or water, which is not the exact set Shiu used.
 - **Signs are guesses in places.** Transmitters are predicted, not measured. 31 of the 64 taste cells have no prediction; I made them excitatory, as most fly sensory neurons are.
 - **The search is greedy.** Twenty distinct answers show the answer is not unique. They say nothing about how many exist, or whether a smaller one does. Better searches exist [[6]](#ref-6).

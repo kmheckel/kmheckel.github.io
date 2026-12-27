@@ -318,7 +318,7 @@
       $('pc-c-out').textContent = w + ' pixels';
       histogram($('pc-c-hist'), h, 1, 9);
       $('pc-c-sum').textContent = total.toLocaleString('en') + ' rows pass every local check. ' + h[5] + ' of them (' + Math.round(h[5] / total * 100) +
-        '%) have five fingers' + (total === rows.length ? ', and those are exactly the real hands.' : ', and those are the real hands. The rest are fakes that no window of this size can catch.');
+        '%) have five fingers' + (total === rows.length ? ', and those are exactly the real hands.' : ', and those are the real hands. The rest are fakes that no window of this size on this row can catch.');
     }
     s.addEventListener('input', go);
     go();

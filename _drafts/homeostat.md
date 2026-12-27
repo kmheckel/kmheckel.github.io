@@ -34,7 +34,7 @@ Each step, the needles move by
 
 <div class="hs hs-eqn">x ← x + 0.1 · W x + noise<small>x holds the four needles · W is the 4 × 4 wiring, each entry drawn uniformly from −1 to 1 · a needle beyond ±1 is a crisis</small></div>
 
-Whether a wiring W is any good depends mostly on its growth rate, the largest real part among its eigenvalues. Below zero, the needles drift back to the centre after any push. Above zero, some push feeds itself until a needle hits the limit.
+Whether a wiring W is any good depends mostly on its growth rate, the largest real part among its eigenvalues. Below zero, the needles drift back to the centre after any push, provided the time step is small enough. (At the step of 0.1 used here, about 8% of these wirings, mostly ones close to the line, still swing slowly outward, so the line is a very good guide but not an exact one.) Above zero, some push feeds itself until a needle hits the limit.
 
 Random wirings are mostly awful. Only 3.8% are stable. An unstable one lasts 44 steps on average, and the median stable one lasts 2,665. A few last for more than 100,000.
 

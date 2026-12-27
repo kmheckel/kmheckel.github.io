@@ -2,9 +2,9 @@
 """Fly numbers and figure data for _drafts/pond.md.
 
 Input: the male CNS connectome v1.0 (Berg et al., Cell 2026; CC BY 4.0), from
-https://male-cns.janelia.org/download/, packed as malecns.npz (CSR arrays ids, indptr, post, syn,
-sign, plus super_class, sub_class, side, cell_type), with the body-annotations feather beside it
-in raw/.  Run:  OMP_NUM_THREADS=1 python3 _tools/pond-fly.py /path/to/malecns
+https://male-cns.janelia.org/download/, packed by _tools/pond-pack.py as malecns.npz (CSR arrays
+ids, indptr, post, syn, sign, plus super_class, sub_class, side, cell_type), with the
+body-annotations feather beside it in raw/.  Run:  OMP_NUM_THREADS=1 python3 _tools/pond-fly.py /path/to/malecns
 Writes assets/pond/fly.json and prints every fly number in the post.  Under a minute.
 
 Definitions: connections of >=5 synapses; premotor = nerve-cord intrinsic neurons; leg motor

@@ -326,8 +326,8 @@
     $('.an-replant').addEventListener('click', function () { stopKeys(); gone = {}; rings = []; pull.value = 0; pullOut.textContent = '0%'; toStart(true); });
     bKeys.addEventListener('click', function () {
       if (job) { stopKeys(); say('Search stopped.'); return; }
-      // The search asks about single plants and exact memory, so undo any pulling and shrinking first.
-      if (mem.cells) { S.kind = 'exact'; syncKind(); build(); }
+      // The search asks about single plants, exact memory and the full view, so undo any pulling, shrinking and coarsening first.
+      if (mem.cells || S.pixels !== 36) { if (mem.cells) S.kind = 'exact'; S.pixels = 36; syncKind(); syncPix(); build(); }
       play(false); gone = {}; rings = []; pull.value = 0; pullOut.textContent = '0%';
       var cand = [];
       all.forEach(function (p, i) { if (p.x > X0 && p.x < X1 && Math.abs(p.y) < Y1) cand.push(i); });
